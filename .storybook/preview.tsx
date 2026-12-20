@@ -1,0 +1,31 @@
+import { definePreview } from '@storybook/react-vite'
+import addonA11y from '@storybook/addon-a11y';
+import addonDocs from '@storybook/addon-docs';
+import addonThemes, { withThemeByClassName } from '@storybook/addon-themes';
+
+// Loads Tailwind and the shadcn theme tokens, same as the app.
+import '../src/index.css';
+
+export default definePreview({
+  addons: [addonA11y(), addonDocs(), addonThemes()],
+  decorators: [
+    // Toolbar toggle: adds/removes the `dark` class on <html>.
+    withThemeByClassName({
+      themes: { light: '', dark: 'dark' },
+      defaultTheme: 'light',
+    }),
+    (Story) => (
+      <div className="bg-background p-4 text-foreground">
+        <Story />
+      </div>
+    ),
+  ],
+  parameters: {
+    controls: {
+      matchers: {
+       color: /(background|color)$/i,
+       date: /Date$/i,
+      },
+    },
+  },
+});

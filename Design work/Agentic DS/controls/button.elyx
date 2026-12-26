@@ -410,7 +410,7 @@ export button-icon = frame {
   height: .auto,
   layout: {stack: {justify-content: .center, align-items: .center}},
   corner-radius: radius.Radius.r0,
-  padding: spacings.spacings.s1,
+  padding: spacings.spacings.s2,
   children: glyph,
 
   glyph = asset {
@@ -424,7 +424,11 @@ export button-icon = frame {
 export button-icon-hover = frame : button-icon {
   left: 260px,
   top: 560px,
-  fill: colors.Background.action-secondary-hover
+  fill: colors.Background.action-secondary-hover,
+
+  glyph {
+    fill[0].color: colors.Text.primary
+  }
 }
 
 export button-icon-focus = frame : button-icon {

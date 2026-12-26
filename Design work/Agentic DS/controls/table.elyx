@@ -8,7 +8,7 @@ import "controls/button.elyx" as button
 import "resources/assets/edit.svg" as edit-icon
 import "resources/assets/remove.svg" as remove-icon
 
-@variants(table-row-hover)
+@variants(table-row-hover, table-row-last)
 export table-row = frame {
   left: 600px,
   top: 0px,
@@ -22,7 +22,7 @@ export table-row = frame {
   },
   border: {color: colors.Border.default, width: stroke.Stroke.border, sides: .bottom},
   padding: [spacings.spacings.s3, spacings.spacings.s2],
-  children: [details, end],
+  children: [details, amount, actions],
 
   details = frame {
     width: .auto,
@@ -40,39 +40,28 @@ export table-row = frame {
     }
   }
 
-  end = frame {
+  amount = text : textstyles.body-medium-emphasis {
+    contents: "₹ 900.00",
+    align: .right
+  }
+
+  actions = frame {
     width: .auto,
     height: .auto,
-    layout: {stack: {align-items: .center}},
-    children: [actions, amount],
+    display: .none,
+    layout: {stack: {align-items: .center, item-gap: spacings.spacings.s2}},
+    children: [edit, remove],
 
-    actions = frame {
-      top: 0px,
-      right: 100%,
-      width: .auto,
-      height: 100%,
-      display: .none,
-      ignore-stack: .true,
-      padding-right: spacings.spacings.s3,
-      layout: {stack: {align-items: .center, item-gap: spacings.spacings.s1}},
-      children: [edit, remove],
-
-      edit = frame : button.button-icon {
-        glyph {
-          contents: edit-icon
-        }
-      }
-
-      remove = frame : button.button-icon {
-        glyph {
-          contents: remove-icon
-        }
+    edit = frame : button.button-icon {
+      glyph {
+        contents: edit-icon
       }
     }
 
-    amount = text : textstyles.body-medium-emphasis {
-      contents: "₹ 900.00",
-      align: .right
+    remove = frame : button.button-icon {
+      glyph {
+        contents: remove-icon
+      }
     }
   }
 }
@@ -80,11 +69,35 @@ export table-row = frame {
 export table-row-hover = frame : table-row {
   left: 600px,
   top: 100px,
+  layout.stack.align-items: .center,
 
-  end {
-    actions {
-      display: .visible
-    }
+  amount {
+    display: .none
+  }
+
+  actions {
+    display: .visible
+  }
+}
+
+@variants(table-row-last-hover)
+export table-row-last = frame : table-row {
+  left: 600px,
+  top: 200px,
+  border[0].visible: .false
+}
+
+export table-row-last-hover = frame : table-row-last {
+  left: 600px,
+  top: 300px,
+  layout.stack.align-items: .center,
+
+  amount {
+    display: .none
+  }
+
+  actions {
+    display: .visible
   }
 }
 
@@ -183,10 +196,8 @@ export table = frame : card.card {
         }
       }
 
-      end {
-        amount {
-          contents: "₹ 900.00"
-        }
+      amount {
+        contents: "₹ 900.00"
       }
     }
 
@@ -203,10 +214,8 @@ export table = frame : card.card {
         }
       }
 
-      end {
-        amount {
-          contents: "₹ 500.00"
-        }
+      amount {
+        contents: "₹ 500.00"
       }
     }
 
@@ -223,10 +232,8 @@ export table = frame : card.card {
         }
       }
 
-      end {
-        amount {
-          contents: "₹ 2,340.00"
-        }
+      amount {
+        contents: "₹ 2,340.00"
       }
     }
 
@@ -243,14 +250,12 @@ export table = frame : card.card {
         }
       }
 
-      end {
-        amount {
-          contents: "₹ 4,999.00"
-        }
+      amount {
+        contents: "₹ 4,999.00"
       }
     }
 
-    row-5 = frame : table-row {
+    row-5 = frame : table-row-last {
       width: 100%,
 
       details {
@@ -263,10 +268,8 @@ export table = frame : card.card {
         }
       }
 
-      end {
-        amount {
-          contents: "₹ 650.00"
-        }
+      amount {
+        contents: "₹ 650.00"
       }
     }
   }

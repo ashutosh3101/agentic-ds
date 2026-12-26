@@ -1,0 +1,36 @@
+import "tokens/colors.elyx" as colors
+
+@context(appearance="dark")
+file {}
+
+export Background = tokens : colors.Background {
+  surface: colors.primitives.neutral.neutral-950,
+  subtle: colors.primitives.neutral.neutral-900,
+  action-primary: colors.primitives.brand.brand-500,
+  action-danger: colors.primitives.red.red-500,
+  action-secondary: colors.primitives.neutral.neutral-950,
+  action-primary-hover: colors.primitives.brand.brand-600,
+  action-danger-hover: colors.primitives.red.red-600,
+  action-secondary-hover: colors.primitives.neutral.neutral-900,
+  disabled: colors.primitives.neutral.neutral-800,
+  overlay: opacity(colors.primitives.neutral.neutral-950, 85%)
+}
+
+export Border = tokens : colors.Border {
+  default: colors.primitives.neutral.neutral-800,
+  danger: colors.primitives.red.red-600,
+  primary: colors.primitives.brand.brand-600,
+  primary-hover: colors.primitives.brand.brand-700,
+  danger-hover: colors.primitives.red.red-700,
+  focus: colors.primitives.brand.brand-900,
+  default-hover: colors.primitives.neutral.neutral-700
+}
+
+export Text = tokens : colors.Text {
+  primary: colors.primitives.neutral.neutral-50,
+  secondary: colors.primitives.neutral.neutral-400,
+  on-action-primary: colors.primitives.neutral.neutral-50,
+  on-action-secondary: colors.primitives.neutral.neutral-50,
+  disabled: colors.primitives.neutral.neutral-600,
+  danger: colors.primitives.red.red-400
+}

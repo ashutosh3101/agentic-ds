@@ -1,0 +1,451 @@
+import "tokens/radius.elyx" as radius
+import "tokens/colors.elyx" as colors
+import "resources/fonts/textstyles.elyx" as textstyles
+import "tokens/spacings.elyx" as spacings
+import "tokens/stroke.elyx" as stroke
+
+@variants(
+  input-hover,
+  input-focus,
+  input-filled,
+  input-error,
+  input-disabled,
+  input-small
+)
+export input = frame {
+  left: 0px,
+  top: 0px,
+  width: 240px,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: spacings.spacings.s1}},
+  children: [label, field, help],
+
+  label = text : textstyles.body-medium-emphasis {
+    contents: "Note"
+  }
+
+  field = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: spacings.spacings.s1}},
+    fill: colors.Background.surface,
+    border: {color: colors.Border.default, width: stroke.Stroke.border},
+    corner-radius: radius.Radius.r1,
+    padding: [spacings.spacings.s2, spacings.spacings.s3],
+    children: [prefix, value]
+  }
+
+  prefix = text : textstyles.body-medium {
+    display: .none,
+    contents: "₹",
+    fill[0].color: colors.Text.secondary
+  }
+
+  value = text : textstyles.body-medium {
+    contents: "What was it for?",
+    fill[0].color: colors.Text.secondary
+  }
+
+  help = text : textstyles.body-small {
+    contents: "Shows in your expense list",
+    fill[0].color: colors.Text.secondary
+  }
+}
+
+export input-hover = frame : input {
+  left: 280px,
+  top: 0px,
+
+  field {
+    border[0].color: colors.Border.default-hover
+  }
+}
+
+export input-focus = frame : input {
+  left: 560px,
+  top: 0px,
+
+  field {
+    shadow[0].drop-shadow.color: colors.Border.focus,
+    shadow[0].drop-shadow.offset: [0px, 0px],
+    shadow[0].drop-shadow.blur-radius: 0px,
+    shadow[0].drop-shadow.spread: stroke.Stroke.focus-ring,
+    shadow[1].drop-shadow.color: colors.Background.surface,
+    shadow[1].drop-shadow.offset: [0px, 0px],
+    shadow[1].drop-shadow.blur-radius: 0px,
+    shadow[1].drop-shadow.spread: stroke.Stroke.focus-gap
+  }
+}
+
+export input-filled = frame : input {
+  left: 840px,
+  top: 0px,
+
+  field {
+    value {
+      fill[0].color: colors.Text.primary,
+      contents: "Team lunch"
+    }
+  }
+}
+
+export input-error = frame : input {
+  left: 1120px,
+  top: 0px,
+
+  field {
+    border[0].color: colors.Border.danger,
+
+    value {
+      fill[0].color: colors.Text.primary,
+      contents: "Lunch"
+    }
+  }
+
+  help {
+    fill[0].color: colors.Text.danger,
+    contents: "Use at least 10 characters"
+  }
+}
+
+export input-disabled = frame : input {
+  left: 1400px,
+  top: 0px,
+
+  field {
+    fill[0].color: colors.Background.disabled,
+    border[0].visible: .false,
+
+    value {
+      fill[0].color: colors.Text.disabled
+    }
+  }
+}
+
+@variants(
+  input-small-hover,
+  input-small-focus,
+  input-small-filled,
+  input-small-error,
+  input-small-disabled
+)
+export input-small = frame : input {
+  left: 0px,
+  top: 120px,
+  overrides: [
+    remove(input.label),
+    insert(label, after = .nil)
+  ],
+
+  field {
+    overrides: [
+      remove(input.value),
+      insert(value, after = input.prefix)
+    ],
+    padding-top: spacings.spacings.s1,
+    padding-left: spacings.spacings.s2,
+    padding-bottom: spacings.spacings.s1,
+    padding-right: spacings.spacings.s2
+  }
+
+  label = text : textstyles.body-small-emphasis {
+    contents: "Note"
+  }
+
+  value = text : textstyles.body-small {
+    contents: "What was it for?",
+    fill[0].color: colors.Text.secondary
+  }
+}
+
+export input-small-hover = frame : input-small {
+  left: 280px,
+  top: 120px,
+
+  field {
+    border[0].color: colors.Border.default-hover
+  }
+}
+
+export input-small-focus = frame : input-small {
+  left: 560px,
+  top: 120px,
+
+  field {
+    shadow[0].drop-shadow.color: colors.Border.focus,
+    shadow[0].drop-shadow.offset: [0px, 0px],
+    shadow[0].drop-shadow.blur-radius: 0px,
+    shadow[0].drop-shadow.spread: stroke.Stroke.focus-ring,
+    shadow[1].drop-shadow.color: colors.Background.surface,
+    shadow[1].drop-shadow.offset: [0px, 0px],
+    shadow[1].drop-shadow.blur-radius: 0px,
+    shadow[1].drop-shadow.spread: stroke.Stroke.focus-gap
+  }
+}
+
+export input-small-filled = frame : input-small {
+  left: 840px,
+  top: 120px,
+
+  field {
+    value {
+      fill[0].color: colors.Text.primary,
+      contents: "Team lunch"
+    }
+  }
+}
+
+export input-small-error = frame : input-small {
+  left: 1120px,
+  top: 120px,
+
+  field {
+    border[0].color: colors.Border.danger,
+
+    value {
+      fill[0].color: colors.Text.primary,
+      contents: "Lunch"
+    }
+  }
+
+  help {
+    fill[0].color: colors.Text.danger,
+    contents: "Use at least 10 characters"
+  }
+}
+
+export input-small-disabled = frame : input-small {
+  left: 1400px,
+  top: 120px,
+
+  field {
+    fill[0].color: colors.Background.disabled,
+    border[0].visible: .false,
+
+    value {
+      fill[0].color: colors.Text.disabled
+    }
+  }
+}
+
+@variants(
+  input-amount-hover,
+  input-amount-focus,
+  input-amount-filled,
+  input-amount-error,
+  input-amount-disabled,
+  input-amount-small
+)
+export input-amount = frame : input {
+  left: 0px,
+  top: 280px,
+
+  label {
+    contents: "Amount"
+  }
+
+  field {
+    value {
+      contents: "0.00"
+    }
+
+    prefix {
+      display: .visible
+    }
+  }
+
+  help {
+    contents: "Include tax and tips"
+  }
+}
+
+export input-amount-hover = frame : input-amount {
+  left: 280px,
+  top: 280px,
+
+  field {
+    border[0].color: colors.Border.default-hover
+  }
+}
+
+export input-amount-focus = frame : input-amount {
+  left: 560px,
+  top: 280px,
+
+  field {
+    shadow[0].drop-shadow.color: colors.Border.focus,
+    shadow[0].drop-shadow.offset: [0px, 0px],
+    shadow[0].drop-shadow.blur-radius: 0px,
+    shadow[0].drop-shadow.spread: stroke.Stroke.focus-ring,
+    shadow[1].drop-shadow.color: colors.Background.surface,
+    shadow[1].drop-shadow.offset: [0px, 0px],
+    shadow[1].drop-shadow.blur-radius: 0px,
+    shadow[1].drop-shadow.spread: stroke.Stroke.focus-gap
+  }
+}
+
+export input-amount-filled = frame : input-amount {
+  left: 840px,
+  top: 280px,
+
+  field {
+    value {
+      fill[0].color: colors.Text.primary,
+      contents: "1,250.00"
+    }
+  }
+}
+
+export input-amount-error = frame : input-amount {
+  left: 1120px,
+  top: 280px,
+
+  field {
+    border[0].color: colors.Border.danger,
+
+    value {
+      fill[0].color: colors.Text.primary,
+      contents: "0.00"
+    }
+  }
+
+  help {
+    fill[0].color: colors.Text.danger,
+    contents: "Enter an amount above zero"
+  }
+}
+
+export input-amount-disabled = frame : input-amount {
+  left: 1400px,
+  top: 280px,
+
+  field {
+    fill[0].color: colors.Background.disabled,
+    border[0].visible: .false,
+
+    prefix {
+      fill[0].color: colors.Text.disabled
+    }
+
+    value {
+      fill[0].color: colors.Text.disabled
+    }
+  }
+}
+
+@variants(
+  input-amount-small-hover,
+  input-amount-small-focus,
+  input-amount-small-filled,
+  input-amount-small-error,
+  input-amount-small-disabled
+)
+export input-amount-small = frame : input-amount {
+  left: 0px,
+  top: 400px,
+  overrides: [
+    remove(input.label),
+    insert(label, after = .nil)
+  ],
+
+  field {
+    overrides: [
+      remove(input.prefix),
+      insert(prefix, after = .nil),
+      remove(input.value),
+      insert(value, after = prefix)
+    ],
+    padding-top: spacings.spacings.s1,
+    padding-left: spacings.spacings.s2,
+    padding-bottom: spacings.spacings.s1,
+    padding-right: spacings.spacings.s2
+  }
+
+  label = text : textstyles.body-small-emphasis {
+    contents: "Amount"
+  }
+
+  prefix = text : textstyles.body-small {
+    contents: "₹",
+    fill[0].color: colors.Text.secondary
+  }
+
+  value = text : textstyles.body-small {
+    contents: "0.00",
+    fill[0].color: colors.Text.secondary
+  }
+}
+
+export input-amount-small-hover = frame : input-amount-small {
+  left: 280px,
+  top: 400px,
+
+  field {
+    border[0].color: colors.Border.default-hover
+  }
+}
+
+export input-amount-small-focus = frame : input-amount-small {
+  left: 560px,
+  top: 400px,
+
+  field {
+    shadow[0].drop-shadow.color: colors.Border.focus,
+    shadow[0].drop-shadow.offset: [0px, 0px],
+    shadow[0].drop-shadow.blur-radius: 0px,
+    shadow[0].drop-shadow.spread: stroke.Stroke.focus-ring,
+    shadow[1].drop-shadow.color: colors.Background.surface,
+    shadow[1].drop-shadow.offset: [0px, 0px],
+    shadow[1].drop-shadow.blur-radius: 0px,
+    shadow[1].drop-shadow.spread: stroke.Stroke.focus-gap
+  }
+}
+
+export input-amount-small-filled = frame : input-amount-small {
+  left: 840px,
+  top: 400px,
+
+  field {
+    value {
+      fill[0].color: colors.Text.primary,
+      contents: "1,250.00"
+    }
+  }
+}
+
+export input-amount-small-error = frame : input-amount-small {
+  left: 1120px,
+  top: 400px,
+
+  field {
+    border[0].color: colors.Border.danger,
+
+    value {
+      fill[0].color: colors.Text.primary,
+      contents: "0.00"
+    }
+  }
+
+  help {
+    fill[0].color: colors.Text.danger,
+    contents: "Enter an amount above zero"
+  }
+}
+
+export input-amount-small-disabled = frame : input-amount-small {
+  left: 1400px,
+  top: 400px,
+
+  field {
+    fill[0].color: colors.Background.disabled,
+    border[0].visible: .false,
+
+    prefix {
+      fill[0].color: colors.Text.disabled
+    }
+
+    value {
+      fill[0].color: colors.Text.disabled
+    }
+  }
+}

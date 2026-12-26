@@ -1,0 +1,219 @@
+import "tokens/radius.elyx" as radius
+import "tokens/colors.elyx" as colors
+import "tokens/spacings.elyx" as spacings
+import "resources/fonts/textstyles.elyx" as textstyles
+import "controls/card.elyx" as card
+import "controls/table.elyx" as table
+import "tokens/stroke.elyx" as stroke
+
+@with-context(appearance)
+light-sheet = frame {
+  left: 0px,
+  top: 0px,
+  width: 620px,
+  height: 1180px,
+  fill: colors.Background.subtle,
+  corner-radius: radius.Radius.r2,
+  overflow: .clip,
+  children: [
+    title,
+    head-table,
+    table-default,
+    head-empty,
+    table-no-expenses,
+    head-rows,
+    row-card
+  ],
+
+  title = text : textstyles.heading-medium-emphasis {
+    left: 40px,
+    top: 32px,
+    contents: "Table, light"
+  }
+
+  head-table = text : textstyles.body-small {
+    left: 40px,
+    top: 84px,
+    contents: "With expenses",
+    fill[0].color: colors.Text.secondary
+  }
+
+  table-default = frame : table.table {
+    left: 40px,
+    top: 112px
+  }
+
+  head-empty = text : textstyles.body-small {
+    left: 40px,
+    top: 512px,
+    contents: "Empty",
+    fill[0].color: colors.Text.secondary
+  }
+
+  table-no-expenses = frame : table.table-empty {
+    left: 40px,
+    top: 540px
+  }
+
+  head-rows = text : textstyles.body-small {
+    left: 40px,
+    top: 776px,
+    contents: "Row: default, row hover, edit icon hover, remove icon focus",
+    fill[0].color: colors.Text.secondary
+  }
+
+  row-card = frame : card.card {
+    left: 40px,
+    top: 804px,
+    padding-top: spacings.spacings.s3,
+    padding-left: spacings.spacings.s3,
+    padding-bottom: spacings.spacings.s3,
+    padding-right: spacings.spacings.s3,
+    overrides: [insert(row-default, after = .nil), insert(row-hover, after = row-default), insert(row-edit-hover, after = row-hover), insert(row-remove-focus, after = row-edit-hover)],
+
+    row-default = frame : table.table-row {
+      width: 100%
+    }
+
+    row-hover = frame : table.table-row-hover {
+      width: 100%
+    }
+
+    row-edit-hover = frame : table.table-row-hover {
+      width: 100%,
+
+      end {
+        actions {
+          edit {
+            fill: colors.Background.action-secondary-hover
+          }
+        }
+      }
+    }
+
+    row-remove-focus = frame : table.table-row-hover {
+      width: 100%,
+
+      end {
+        actions {
+          remove {
+            shadow[0].drop-shadow.color: colors.Border.focus,
+            shadow[1].drop-shadow.color: colors.Background.surface,
+            shadow[0].drop-shadow.offset: [0px, 0px],
+            shadow[1].drop-shadow.offset: [0px, 0px],
+            shadow[0].drop-shadow.blur-radius: 0px,
+            shadow[1].drop-shadow.blur-radius: 0px,
+            shadow[0].drop-shadow.spread: stroke.Stroke.focus-ring,
+            shadow[1].drop-shadow.spread: stroke.Stroke.focus-gap
+          }
+        }
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+dark-sheet = frame {
+  left: 660px,
+  top: 0px,
+  width: 620px,
+  height: 1180px,
+  fill: colors.Background.subtle,
+  corner-radius: radius.Radius.r2,
+  overflow: .clip,
+  children: [
+    title,
+    head-table,
+    table-default,
+    head-empty,
+    table-no-expenses,
+    head-rows,
+    row-card
+  ],
+
+  title = text : textstyles.heading-medium-emphasis {
+    left: 40px,
+    top: 32px,
+    contents: "Table, dark"
+  }
+
+  head-table = text : textstyles.body-small {
+    left: 40px,
+    top: 84px,
+    contents: "With expenses",
+    fill[0].color: colors.Text.secondary
+  }
+
+  table-default = frame : table.table {
+    left: 40px,
+    top: 112px
+  }
+
+  head-empty = text : textstyles.body-small {
+    left: 40px,
+    top: 512px,
+    contents: "Empty",
+    fill[0].color: colors.Text.secondary
+  }
+
+  table-no-expenses = frame : table.table-empty {
+    left: 40px,
+    top: 540px
+  }
+
+  head-rows = text : textstyles.body-small {
+    left: 40px,
+    top: 776px,
+    contents: "Row: default, row hover, edit icon hover, remove icon focus",
+    fill[0].color: colors.Text.secondary
+  }
+
+  row-card = frame : card.card {
+    left: 40px,
+    top: 804px,
+    padding-top: spacings.spacings.s3,
+    padding-left: spacings.spacings.s3,
+    padding-bottom: spacings.spacings.s3,
+    padding-right: spacings.spacings.s3,
+    overrides: [insert(row-default, after = .nil), insert(row-hover, after = row-default), insert(row-edit-hover, after = row-hover), insert(row-remove-focus, after = row-edit-hover)],
+
+    row-default = frame : table.table-row {
+      width: 100%
+    }
+
+    row-hover = frame : table.table-row-hover {
+      width: 100%
+    }
+
+    row-edit-hover = frame : table.table-row-hover {
+      width: 100%,
+
+      end {
+        actions {
+          edit {
+            fill: colors.Background.action-secondary-hover
+          }
+        }
+      }
+    }
+
+    row-remove-focus = frame : table.table-row-hover {
+      width: 100%,
+
+      end {
+        actions {
+          remove {
+            shadow[0].drop-shadow.color: colors.Border.focus,
+            shadow[1].drop-shadow.color: colors.Background.surface,
+            shadow[0].drop-shadow.offset: [0px, 0px],
+            shadow[1].drop-shadow.offset: [0px, 0px],
+            shadow[0].drop-shadow.blur-radius: 0px,
+            shadow[1].drop-shadow.blur-radius: 0px,
+            shadow[0].drop-shadow.spread: stroke.Stroke.focus-ring,
+            shadow[1].drop-shadow.spread: stroke.Stroke.focus-gap
+          }
+        }
+      }
+    }
+  }
+}

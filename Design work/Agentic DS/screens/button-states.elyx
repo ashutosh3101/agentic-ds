@@ -1,0 +1,584 @@
+import "tokens/radius.elyx" as radius
+import "tokens/colors.elyx" as colors
+import "resources/fonts/textstyles.elyx" as textstyles
+import "controls/button.elyx" as button
+
+@with-context(appearance)
+light-sheet = frame {
+  left: 0px,
+  top: 0px,
+  width: 960px,
+  height: 540px,
+  fill: colors.Background.surface,
+  corner-radius: radius.Radius.r2,
+  overflow: .clip,
+  children: [
+    title,
+    head-default,
+    head-hover,
+    head-pressed,
+    head-focus,
+    head-disabled,
+    row-primary-medium,
+    primary-medium-default,
+    primary-medium-hover,
+    primary-medium-pressed,
+    primary-medium-focus,
+    primary-medium-disabled,
+    row-primary-small,
+    primary-small-default,
+    primary-small-hover,
+    primary-small-pressed,
+    primary-small-focus,
+    primary-small-disabled,
+    row-secondary-medium,
+    secondary-medium-default,
+    secondary-medium-hover,
+    secondary-medium-pressed,
+    secondary-medium-focus,
+    secondary-medium-disabled,
+    row-secondary-small,
+    secondary-small-default,
+    secondary-small-hover,
+    secondary-small-pressed,
+    secondary-small-focus,
+    secondary-small-disabled,
+    row-danger-medium,
+    danger-medium-default,
+    danger-medium-hover,
+    danger-medium-pressed,
+    danger-medium-focus,
+    danger-medium-disabled,
+    row-danger-small,
+    danger-small-default,
+    danger-small-hover,
+    danger-small-pressed,
+    danger-small-focus,
+    danger-small-disabled
+  ],
+
+  title = text : textstyles.heading-medium-emphasis {
+    left: 40px,
+    top: 32px,
+    contents: "Button, light",
+    fill[0].color: colors.Text.primary
+  }
+
+  head-default = text : textstyles.body-small {
+    left: 240px,
+    top: 88px,
+    contents: "Default",
+    fill[0].color: colors.Text.secondary
+  }
+
+  head-hover = text : textstyles.body-small {
+    left: 376px,
+    top: 88px,
+    contents: "Hover",
+    fill[0].color: colors.Text.secondary
+  }
+
+  head-pressed = text : textstyles.body-small {
+    left: 512px,
+    top: 88px,
+    contents: "Pressed",
+    fill[0].color: colors.Text.secondary
+  }
+
+  head-focus = text : textstyles.body-small {
+    left: 648px,
+    top: 88px,
+    contents: "Focus",
+    fill[0].color: colors.Text.secondary
+  }
+
+  head-disabled = text : textstyles.body-small {
+    left: 784px,
+    top: 88px,
+    contents: "Disabled",
+    fill[0].color: colors.Text.secondary
+  }
+
+  row-primary-medium = text : textstyles.body-small {
+    left: 40px,
+    top: 134px,
+    contents: "Primary, medium",
+    fill[0].color: colors.Text.secondary
+  }
+
+  primary-medium-default = frame : button.button-primary {
+    left: 240px,
+    top: 124px
+  }
+
+  primary-medium-hover = frame : button.button-primary-hover {
+    left: 376px,
+    top: 124px
+  }
+
+  primary-medium-pressed = frame : button.button-primary-pressed {
+    left: 512px,
+    top: 125px
+  }
+
+  primary-medium-focus = frame : button.button-primary-focus {
+    left: 648px,
+    top: 124px,
+    shadow[0].drop-shadow.style: .nil
+  }
+
+  primary-medium-disabled = frame : button.button-primary-disabled {
+    left: 784px,
+    top: 124px
+  }
+
+  row-primary-small = text : textstyles.body-small {
+    left: 40px,
+    top: 192px,
+    contents: "Primary, small",
+    fill[0].color: colors.Text.secondary
+  }
+
+  primary-small-default = frame : button.button-primary-small {
+    left: 240px,
+    top: 188px
+  }
+
+  primary-small-hover = frame : button.button-primary-small-hover {
+    left: 376px,
+    top: 188px
+  }
+
+  primary-small-pressed = frame : button.button-primary-small-pressed {
+    left: 512px,
+    top: 189px
+  }
+
+  primary-small-focus = frame : button.button-primary-small-focus {
+    left: 648px,
+    top: 188px,
+    shadow[0].drop-shadow.style: .nil
+  }
+
+  primary-small-disabled = frame : button.button-primary-small-disabled {
+    left: 784px,
+    top: 188px
+  }
+
+  row-secondary-medium = text : textstyles.body-small {
+    left: 40px,
+    top: 262px,
+    contents: "Secondary, medium",
+    fill[0].color: colors.Text.secondary
+  }
+
+  secondary-medium-default = frame : button.button-secondary {
+    left: 240px,
+    top: 252px
+  }
+
+  secondary-medium-hover = frame : button.button-secondary-hover {
+    left: 376px,
+    top: 252px
+  }
+
+  secondary-medium-pressed = frame : button.button-secondary-pressed {
+    left: 512px,
+    top: 253px
+  }
+
+  secondary-medium-focus = frame : button.button-secondary-focus {
+    left: 648px,
+    top: 252px
+  }
+
+  secondary-medium-disabled = frame : button.button-secondary-disabled {
+    left: 784px,
+    top: 252px
+  }
+
+  row-secondary-small = text : textstyles.body-small {
+    left: 40px,
+    top: 320px,
+    contents: "Secondary, small",
+    fill[0].color: colors.Text.secondary
+  }
+
+  secondary-small-default = frame : button.button-secondary-small {
+    left: 240px,
+    top: 316px
+  }
+
+  secondary-small-hover = frame : button.button-secondary-small-hover {
+    left: 376px,
+    top: 316px
+  }
+
+  secondary-small-pressed = frame : button.button-secondary-small-pressed {
+    left: 512px,
+    top: 317px
+  }
+
+  secondary-small-focus = frame : button.button-secondary-small-focus {
+    left: 648px,
+    top: 316px
+  }
+
+  secondary-small-disabled = frame : button.button-secondary-small-disabled {
+    left: 784px,
+    top: 316px
+  }
+
+  row-danger-medium = text : textstyles.body-small {
+    left: 40px,
+    top: 390px,
+    contents: "Danger, medium",
+    fill[0].color: colors.Text.secondary
+  }
+
+  danger-medium-default = frame : button.button-danger {
+    left: 240px,
+    top: 380px
+  }
+
+  danger-medium-hover = frame : button.button-danger-hover {
+    left: 376px,
+    top: 380px
+  }
+
+  danger-medium-pressed = frame : button.button-danger-pressed {
+    left: 512px,
+    top: 381px
+  }
+
+  danger-medium-focus = frame : button.button-danger-focus {
+    left: 648px,
+    top: 380px
+  }
+
+  danger-medium-disabled = frame : button.button-danger-disabled {
+    left: 784px,
+    top: 380px
+  }
+
+  row-danger-small = text : textstyles.body-small {
+    left: 40px,
+    top: 448px,
+    contents: "Danger, small",
+    fill[0].color: colors.Text.secondary
+  }
+
+  danger-small-default = frame : button.button-danger-small {
+    left: 240px,
+    top: 444px
+  }
+
+  danger-small-hover = frame : button.button-danger-small-hover {
+    left: 376px,
+    top: 444px
+  }
+
+  danger-small-pressed = frame : button.button-danger-small-pressed {
+    left: 512px,
+    top: 445px
+  }
+
+  danger-small-focus = frame : button.button-danger-small-focus {
+    left: 648px,
+    top: 444px
+  }
+
+  danger-small-disabled = frame : button.button-danger-small-disabled {
+    left: 784px,
+    top: 444px
+  }
+}
+
+@with-context(appearance="dark")
+dark-sheet = frame {
+  left: 1000px,
+  top: 0px,
+  width: 960px,
+  height: 540px,
+  fill: colors.Background.surface,
+  corner-radius: radius.Radius.r2,
+  overflow: .clip,
+  children: [
+    title,
+    head-default,
+    head-hover,
+    head-pressed,
+    head-focus,
+    head-disabled,
+    row-primary-medium,
+    primary-medium-default,
+    primary-medium-hover,
+    primary-medium-pressed,
+    primary-medium-focus,
+    primary-medium-disabled,
+    row-primary-small,
+    primary-small-default,
+    primary-small-hover,
+    primary-small-pressed,
+    primary-small-focus,
+    primary-small-disabled,
+    row-secondary-medium,
+    secondary-medium-default,
+    secondary-medium-hover,
+    secondary-medium-pressed,
+    secondary-medium-focus,
+    secondary-medium-disabled,
+    row-secondary-small,
+    secondary-small-default,
+    secondary-small-hover,
+    secondary-small-pressed,
+    secondary-small-focus,
+    secondary-small-disabled,
+    row-danger-medium,
+    danger-medium-default,
+    danger-medium-hover,
+    danger-medium-pressed,
+    danger-medium-focus,
+    danger-medium-disabled,
+    row-danger-small,
+    danger-small-default,
+    danger-small-hover,
+    danger-small-pressed,
+    danger-small-focus,
+    danger-small-disabled
+  ],
+
+  title = text : textstyles.heading-medium-emphasis {
+    left: 40px,
+    top: 32px,
+    contents: "Button, dark",
+    fill[0].color: colors.Text.primary
+  }
+
+  head-default = text : textstyles.body-small {
+    left: 240px,
+    top: 88px,
+    contents: "Default",
+    fill[0].color: colors.Text.secondary
+  }
+
+  head-hover = text : textstyles.body-small {
+    left: 376px,
+    top: 88px,
+    contents: "Hover",
+    fill[0].color: colors.Text.secondary
+  }
+
+  head-pressed = text : textstyles.body-small {
+    left: 512px,
+    top: 88px,
+    contents: "Pressed",
+    fill[0].color: colors.Text.secondary
+  }
+
+  head-focus = text : textstyles.body-small {
+    left: 648px,
+    top: 88px,
+    contents: "Focus",
+    fill[0].color: colors.Text.secondary
+  }
+
+  head-disabled = text : textstyles.body-small {
+    left: 784px,
+    top: 88px,
+    contents: "Disabled",
+    fill[0].color: colors.Text.secondary
+  }
+
+  row-primary-medium = text : textstyles.body-small {
+    left: 40px,
+    top: 134px,
+    contents: "Primary, medium",
+    fill[0].color: colors.Text.secondary
+  }
+
+  primary-medium-default = frame : button.button-primary {
+    left: 240px,
+    top: 124px
+  }
+
+  primary-medium-hover = frame : button.button-primary-hover {
+    left: 376px,
+    top: 124px
+  }
+
+  primary-medium-pressed = frame : button.button-primary-pressed {
+    left: 512px,
+    top: 125px
+  }
+
+  primary-medium-focus = frame : button.button-primary-focus {
+    left: 648px,
+    top: 124px
+  }
+
+  primary-medium-disabled = frame : button.button-primary-disabled {
+    left: 784px,
+    top: 124px
+  }
+
+  row-primary-small = text : textstyles.body-small {
+    left: 40px,
+    top: 192px,
+    contents: "Primary, small",
+    fill[0].color: colors.Text.secondary
+  }
+
+  primary-small-default = frame : button.button-primary-small {
+    left: 240px,
+    top: 188px
+  }
+
+  primary-small-hover = frame : button.button-primary-small-hover {
+    left: 376px,
+    top: 188px
+  }
+
+  primary-small-pressed = frame : button.button-primary-small-pressed {
+    left: 512px,
+    top: 189px
+  }
+
+  primary-small-focus = frame : button.button-primary-small-focus {
+    left: 648px,
+    top: 188px
+  }
+
+  primary-small-disabled = frame : button.button-primary-small-disabled {
+    left: 784px,
+    top: 188px
+  }
+
+  row-secondary-medium = text : textstyles.body-small {
+    left: 40px,
+    top: 262px,
+    contents: "Secondary, medium",
+    fill[0].color: colors.Text.secondary
+  }
+
+  secondary-medium-default = frame : button.button-secondary {
+    left: 240px,
+    top: 252px
+  }
+
+  secondary-medium-hover = frame : button.button-secondary-hover {
+    left: 376px,
+    top: 252px
+  }
+
+  secondary-medium-pressed = frame : button.button-secondary-pressed {
+    left: 512px,
+    top: 253px
+  }
+
+  secondary-medium-focus = frame : button.button-secondary-focus {
+    left: 648px,
+    top: 252px
+  }
+
+  secondary-medium-disabled = frame : button.button-secondary-disabled {
+    left: 784px,
+    top: 252px
+  }
+
+  row-secondary-small = text : textstyles.body-small {
+    left: 40px,
+    top: 320px,
+    contents: "Secondary, small",
+    fill[0].color: colors.Text.secondary
+  }
+
+  secondary-small-default = frame : button.button-secondary-small {
+    left: 240px,
+    top: 316px
+  }
+
+  secondary-small-hover = frame : button.button-secondary-small-hover {
+    left: 376px,
+    top: 316px
+  }
+
+  secondary-small-pressed = frame : button.button-secondary-small-pressed {
+    left: 512px,
+    top: 317px
+  }
+
+  secondary-small-focus = frame : button.button-secondary-small-focus {
+    left: 648px,
+    top: 316px
+  }
+
+  secondary-small-disabled = frame : button.button-secondary-small-disabled {
+    left: 784px,
+    top: 316px
+  }
+
+  row-danger-medium = text : textstyles.body-small {
+    left: 40px,
+    top: 390px,
+    contents: "Danger, medium",
+    fill[0].color: colors.Text.secondary
+  }
+
+  danger-medium-default = frame : button.button-danger {
+    left: 240px,
+    top: 380px
+  }
+
+  danger-medium-hover = frame : button.button-danger-hover {
+    left: 376px,
+    top: 380px
+  }
+
+  danger-medium-pressed = frame : button.button-danger-pressed {
+    left: 512px,
+    top: 381px
+  }
+
+  danger-medium-focus = frame : button.button-danger-focus {
+    left: 648px,
+    top: 380px
+  }
+
+  danger-medium-disabled = frame : button.button-danger-disabled {
+    left: 784px,
+    top: 380px
+  }
+
+  row-danger-small = text : textstyles.body-small {
+    left: 40px,
+    top: 448px,
+    contents: "Danger, small",
+    fill[0].color: colors.Text.secondary
+  }
+
+  danger-small-default = frame : button.button-danger-small {
+    left: 240px,
+    top: 444px
+  }
+
+  danger-small-hover = frame : button.button-danger-small-hover {
+    left: 376px,
+    top: 444px
+  }
+
+  danger-small-pressed = frame : button.button-danger-small-pressed {
+    left: 512px,
+    top: 445px
+  }
+
+  danger-small-focus = frame : button.button-danger-small-focus {
+    left: 648px,
+    top: 444px
+  }
+
+  danger-small-disabled = frame : button.button-danger-small-disabled {
+    left: 784px,
+    top: 444px
+  }
+}

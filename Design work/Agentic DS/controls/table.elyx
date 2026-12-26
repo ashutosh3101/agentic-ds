@@ -1,0 +1,308 @@
+import "tokens/colors.elyx" as colors
+import "tokens/spacings.elyx" as spacings
+import "tokens/stroke.elyx" as stroke
+import "resources/fonts/textstyles.elyx" as textstyles
+import "controls/card.elyx" as card
+import "controls/select.elyx" as select
+import "controls/button.elyx" as button
+import "resources/assets/edit.svg" as edit-icon
+import "resources/assets/remove.svg" as remove-icon
+
+@variants(table-row-hover)
+export table-row = frame {
+  left: 600px,
+  top: 0px,
+  width: 516px,
+  height: .auto,
+  layout: {
+    stack: {
+      justify-content: .space-between,
+      item-gap: spacings.spacings.s4
+    }
+  },
+  border: {color: colors.Border.default, width: stroke.Stroke.border, sides: .bottom},
+  padding: [spacings.spacings.s3, spacings.spacings.s2],
+  children: [details, end],
+
+  details = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {direction: .column}},
+    children: [name, category],
+
+    name = text : textstyles.body-medium-emphasis {
+      contents: "Burger"
+    }
+
+    category = text : textstyles.body-small {
+      contents: "Food",
+      fill[0].color: colors.Text.secondary
+    }
+  }
+
+  end = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center}},
+    children: [actions, amount],
+
+    actions = frame {
+      top: 0px,
+      right: 100%,
+      width: .auto,
+      height: 100%,
+      display: .none,
+      ignore-stack: .true,
+      padding-right: spacings.spacings.s3,
+      layout: {stack: {align-items: .center, item-gap: spacings.spacings.s1}},
+      children: [edit, remove],
+
+      edit = frame : button.button-icon {
+        glyph {
+          contents: edit-icon
+        }
+      }
+
+      remove = frame : button.button-icon {
+        glyph {
+          contents: remove-icon
+        }
+      }
+    }
+
+    amount = text : textstyles.body-medium-emphasis {
+      contents: "₹ 900.00",
+      align: .right
+    }
+  }
+}
+
+export table-row-hover = frame : table-row {
+  left: 600px,
+  top: 100px,
+
+  end {
+    actions {
+      display: .visible
+    }
+  }
+}
+
+@variants(table-empty)
+export table = frame : card.card {
+  left: 0px,
+  top: 0px,
+  layout.stack.item-gap: spacings.spacings.s1,
+  padding-top: spacings.spacings.s3,
+  padding-left: spacings.spacings.s3,
+  padding-bottom: spacings.spacings.s3,
+  padding-right: spacings.spacings.s3,
+  overrides: [insert(header, after = .nil), insert(rows, after = header)],
+
+  header = frame {
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        justify-content: .space-between,
+        align-items: .center,
+        item-gap: spacings.spacings.s4
+      }
+    },
+    padding: spacings.spacings.s2,
+    children: [title, filters],
+
+    title = text : textstyles.heading-small-emphasis {
+      contents: "Expenses"
+    }
+
+    filters = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: spacings.spacings.s2}},
+      children: [category-filter, period-filter],
+
+      category-filter = frame : select.select-small-filled {
+        width: .auto,
+
+        label {
+          display: .none
+        }
+
+        field {
+          width: .auto,
+
+          value {
+            contents: "All categories"
+          }
+        }
+
+        help {
+          display: .none
+        }
+      }
+
+      period-filter = frame : select.select-small-filled {
+        width: .auto,
+
+        label {
+          display: .none
+        }
+
+        field {
+          width: .auto,
+
+          value {
+            contents: "All time"
+          }
+        }
+
+        help {
+          display: .none
+        }
+      }
+    }
+  }
+
+  rows = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column}},
+    children: [row-1, row-2, row-3, row-4, row-5],
+
+    row-1 = frame : table-row {
+      width: 100%,
+
+      details {
+        name {
+          contents: "Burger"
+        }
+
+        category {
+          contents: "Food"
+        }
+      }
+
+      end {
+        amount {
+          contents: "₹ 900.00"
+        }
+      }
+    }
+
+    row-2 = frame : table-row {
+      width: 100%,
+
+      details {
+        name {
+          contents: "Metro card"
+        }
+
+        category {
+          contents: "Travel"
+        }
+      }
+
+      end {
+        amount {
+          contents: "₹ 500.00"
+        }
+      }
+    }
+
+    row-3 = frame : table-row {
+      width: 100%,
+
+      details {
+        name {
+          contents: "Electricity"
+        }
+
+        category {
+          contents: "Bills"
+        }
+      }
+
+      end {
+        amount {
+          contents: "₹ 2,340.00"
+        }
+      }
+    }
+
+    row-4 = frame : table-row {
+      width: 100%,
+
+      details {
+        name {
+          contents: "Running shoes"
+        }
+
+        category {
+          contents: "Shopping"
+        }
+      }
+
+      end {
+        amount {
+          contents: "₹ 4,999.00"
+        }
+      }
+    }
+
+    row-5 = frame : table-row {
+      width: 100%,
+
+      details {
+        name {
+          contents: "Coffee beans"
+        }
+
+        category {
+          contents: "Food"
+        }
+      }
+
+      end {
+        amount {
+          contents: "₹ 650.00"
+        }
+      }
+    }
+  }
+}
+
+export table-empty = frame : table {
+  left: 0px,
+  top: 420px,
+  overrides: [remove(table.rows), insert(empty, after = table.header)],
+
+  header {
+    filters {
+      display: .none
+    }
+  }
+
+  empty = frame {
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: spacings.spacings.s1
+      }
+    },
+    padding: [spacings.spacings.s7, spacings.spacings.s2],
+    children: [message, hint],
+
+    message = text : textstyles.body-medium-emphasis {
+      contents: "No expenses yet"
+    }
+
+    hint = text : textstyles.body-small {
+      contents: "Expenses you add will show here",
+      fill[0].color: colors.Text.secondary
+    }
+  }
+}

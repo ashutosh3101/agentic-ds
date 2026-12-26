@@ -1,0 +1,79 @@
+import "tokens/colors.elyx" as colors
+import "resources/fonts/textstyles.elyx" as textstyles
+import "tokens/spacings.elyx" as spacings
+import "controls/button.elyx" as button
+import "tokens/stroke.elyx" as stroke
+import "controls/card.elyx" as card
+
+export dialog = frame : card.card {
+  left: 0px,
+  top: 0px,
+  width: 480px,
+  border[0].color: colors.Border.default,
+  border[0].width: stroke.Stroke.border,
+  layout.stack.item-gap: spacings.spacings.s5,
+  overrides: [
+    insert(header, after = .nil),
+    insert(content, after = header),
+    insert(footer, after = content)
+  ],
+
+  header = frame {
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        justify-content: .space-between,
+        align-items: .center,
+        item-gap: spacings.spacings.s4
+      }
+    },
+    children: [title, close],
+
+    title = text : textstyles.heading-medium-emphasis {
+      contents: "Title"
+    }
+
+    close = frame : button.button-icon {}
+  }
+
+  content = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: spacings.spacings.s4}}
+  }
+
+  footer = frame {
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        justify-content: .end,
+        align-items: .center,
+        item-gap: spacings.spacings.s2
+      }
+    },
+    children: [cancel, save],
+
+    cancel = frame : button.button-secondary {
+      label {
+        contents: "Cancel"
+      }
+    }
+
+    save = frame : button.button-primary {
+      label {
+        contents: "Save"
+      }
+    }
+  }
+}
+
+export dialog-overlay = frame {
+  left: 540px,
+  top: 0px,
+  width: 480px,
+  height: 160px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: colors.Background.overlay
+}

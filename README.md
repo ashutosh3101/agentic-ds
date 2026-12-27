@@ -2,7 +2,7 @@
 
 A small design system built with React, TypeScript, Tailwind CSS v4 and shadcn/ui, documented in Storybook. It is set up so AI coding agents can build UI with it by following the rules in `AGENTS.md`.
 
-Right now it has 8 components (Button, Input, Select, Checkbox, Card, Badge, Dialog, Table) on the default shadcn theme. Custom design tokens come in Week 2.
+Right now it has 8 components (Button, Input, Select, Checkbox, Card, Badge, Dialog, Table) themed with the design tokens in `tokens.json`, in light and dark.
 
 ## Run it
 
@@ -27,6 +27,8 @@ npm run storybook
 ## Where things live
 
 - `src/components/ui/` – the components and their `*.stories.tsx` files
-- `src/index.css` – Tailwind and the theme tokens (colors, radius, fonts)
+- `tokens.json` – the design tokens. After changing it, run `npm run tokens`
+- `src/tokens.css` – the same tokens as CSS, generated from `tokens.json`
+- `src/index.css` – Tailwind, and which token each class name uses
 - `src/App.tsx` – the demo page
 - `.storybook/` – Storybook config

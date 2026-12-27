@@ -68,9 +68,9 @@ export default function App() {
       <main className="mx-auto max-w-3xl space-y-10 px-6 py-12">
         <header className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-semibold">Agentic DS</h1>
+            <h1 className="text-3xl font-semibold">Agentic DS</h1>
             <p className="text-sm text-muted-foreground">
-              One example of each component. Default shadcn theme for now.
+              One example of each component, using the Agentic DS tokens.
             </p>
           </div>
           <Button
@@ -128,7 +128,7 @@ export default function App() {
               <CardTitle>Project Alpha</CardTitle>
               <CardDescription>Design system rollout, phase 1.</CardDescription>
             </CardHeader>
-            <CardContent>8 components ready, tokens coming in Week 2.</CardContent>
+            <CardContent>8 components, now using the design tokens.</CardContent>
             <CardFooter>
               <Button size="sm">View project</Button>
             </CardFooter>

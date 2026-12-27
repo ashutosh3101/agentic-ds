@@ -92,6 +92,7 @@ export const Playground = meta.story({
   parameters: {
     docs: {
       source: {
+        type: 'auto', // `transform` is ignored with the project's `dynamic`
         transform: (_code: string, { args }: { args: ComponentProps<typeof Button> }) => playgroundCode(args),
       },
     },

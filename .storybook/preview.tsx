@@ -23,7 +23,11 @@ export default definePreview({
     ),
   ],
   parameters: {
-    docs: { page: DocsPage },
+    docs: {
+      page: DocsPage,
+      // Without this, "Show code" is empty for stories whose `render` takes no args.
+      source: { type: 'dynamic' },
+    },
     controls: {
       matchers: {
        color: /(background|color)$/i,

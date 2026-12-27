@@ -48,7 +48,7 @@ export const Destructive = meta.story({
   render: (args) => (
     <Dialog {...args}>
       <DialogTrigger asChild>
-        <Button variant="destructive">Delete project</Button>
+        <Button variant="danger">Delete project</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -62,7 +62,7 @@ export const Destructive = meta.story({
             <Button variant="secondary">Cancel</Button>
           </DialogClose>
           <DialogClose asChild>
-            <Button variant="destructive">Delete</Button>
+            <Button variant="danger">Delete</Button>
           </DialogClose>
         </DialogFooter>
       </DialogContent>

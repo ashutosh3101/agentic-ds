@@ -6,6 +6,7 @@ import addonThemes, { withThemeByClassName } from '@storybook/addon-themes';
 
 // Loads Tailwind and the shadcn theme tokens, same as the app.
 import '../src/index.css';
+import { DocsPage } from './docs-page';
 
 export default definePreview({
   addons: [addonA11y(), addonDocs(), addonThemes(), addonPseudoStates()],
@@ -22,6 +23,7 @@ export default definePreview({
     ),
   ],
   parameters: {
+    docs: { page: DocsPage },
     controls: {
       matchers: {
        color: /(background|color)$/i,

@@ -16,7 +16,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: [
+        primary: [
           raised,
           filledDisabled,
           "bg-(--background-action-primary) text-(--text-on-action-primary) [--edge:var(--border-primary)] hover:bg-(--background-action-primary-hover) hover:[--edge:var(--border-primary-hover)]",
@@ -25,7 +25,7 @@ const buttonVariants = cva(
           raised,
           "border-(--border-default) bg-(--background-action-secondary) text-(--text-on-action-secondary) [--edge:var(--border-default)] hover:bg-(--background-action-secondary-hover) disabled:text-(--text-disabled)",
         ],
-        destructive: [
+        danger: [
           raised,
           filledDisabled,
           "bg-(--background-action-danger) text-(--text-on-action-danger) [--edge:var(--border-danger)] hover:bg-(--background-action-danger-hover) hover:[--edge:var(--border-danger-hover)]",
@@ -34,40 +34,46 @@ const buttonVariants = cva(
         icon: "text-(--text-secondary) hover:bg-(--background-action-secondary-hover) hover:text-(--text-primary) disabled:text-(--text-disabled)",
       },
       size: {
-        default: "",
-        sm: "",
+        medium: "",
+        small: "",
       },
     },
     compoundVariants: [
       // Padding is the design's value minus the 1px border.
       {
-        variant: ["default", "secondary", "destructive"],
-        size: "default",
+        variant: ["primary", "secondary", "danger"],
+        size: "medium",
         class: "px-[calc(--spacing(3)-1px)] py-[calc(--spacing(2)-1px)] text-sm",
       },
       {
-        variant: ["default", "secondary", "destructive"],
-        size: "sm",
+        variant: ["primary", "secondary", "danger"],
+        size: "small",
         class: "px-[calc(--spacing(2)-1px)] py-[calc(--spacing(1)-1px)] text-xs",
       },
       { variant: "icon", class: "rounded-sm p-2" },
     ],
     defaultVariants: {
-      variant: "default",
-      size: "default",
+      variant: "primary",
+      size: "medium",
     },
   }
 )
 
 type ButtonProps = React.ComponentProps<"button"> & {
   /**
-   * What kind of action it is. `default` is the primary button, for the main action.
-   * `secondary` is for the actions beside it, `destructive` for deleting or removing.
-   * `icon` holds a single icon and no text, and needs an `aria-label`.
+   * What kind of button it is. `primary` is for the main action, `secondary` for the actions
+   * beside it, `danger` for deleting or removing. `icon` holds one icon and no text.
    */
-  variant?: "default" | "secondary" | "destructive" | "icon"
-  /** `sm` is for tight spaces such as table rows and toolbars. Does nothing on `icon`, which has one size. */
-  size?: "default" | "sm"
+  variant?: "primary" | "secondary" | "danger" | "icon"
+  /**
+   * `small` is for tight spaces such as table rows and toolbars. Don't mix sizes in one group.
+   * Does nothing on `icon`, which has one size.
+   */
+  size?: "medium" | "small"
+  /** What goes inside the button: the label, or one icon when the variant is `icon`. */
+  children?: React.ReactNode
+  /** The action can't be used yet. Make it clear nearby what is missing. */
+  disabled?: boolean
   /** Puts the button's look on its child instead, such as a link that goes to another page. */
   asChild?: boolean
 }
@@ -76,11 +82,12 @@ type ButtonProps = React.ComponentProps<"button"> & {
 /**
  * Starts an action, such as saving, cancelling or deleting. Choose the variant by what the
  * action does, not by its color. The label is text only: icons go in the `icon` variant.
+ * Hover, pressed and focus looks are built in, so never style them yourself.
  */
 function Button({
   className,
-  variant = "default",
-  size = "default",
+  variant = "primary",
+  size = "medium",
   asChild = false,
   ...props
 }: ButtonProps) {

@@ -78,7 +78,7 @@ export default function App() {
         <Section title="Button">
           <Button>Primary</Button>
           <Button variant="secondary">Secondary</Button>
-          <Button variant="destructive">Delete</Button>
+          <Button variant="danger">Delete</Button>
         </Section>
 
         <Section title="Input">
@@ -117,7 +117,7 @@ export default function App() {
             <Card>
               <h3 className="text-base font-semibold">Profile</h3>
               <p>Your name and currency, shown on your reports.</p>
-              <Button size="sm">Save changes</Button>
+              <Button size="small">Save changes</Button>
             </Card>
           </div>
         </Section>

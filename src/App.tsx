@@ -3,14 +3,7 @@ import { MoonIcon, SunIcon } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
@@ -120,16 +113,13 @@ export default function App() {
         </Section>
 
         <Section title="Card">
-          <Card className="w-full max-w-sm">
-            <CardHeader>
-              <CardTitle>Project Alpha</CardTitle>
-              <CardDescription>Design system rollout, phase 1.</CardDescription>
-            </CardHeader>
-            <CardContent>8 components, now using the design tokens.</CardContent>
-            <CardFooter>
-              <Button size="sm">View project</Button>
-            </CardFooter>
-          </Card>
+          <div className="w-full bg-muted p-6">
+            <Card>
+              <h3 className="text-base font-semibold">Profile</h3>
+              <p>Your name and currency, shown on your reports.</p>
+              <Button size="sm">Save changes</Button>
+            </Card>
+          </div>
         </Section>
 
         <Section title="Dialog">

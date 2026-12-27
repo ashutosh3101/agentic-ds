@@ -1,5 +1,5 @@
 import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
+import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import { Slot } from "radix-ui"
 
@@ -59,17 +59,31 @@ const buttonVariants = cva(
   }
 )
 
+type ButtonProps = React.ComponentProps<"button"> & {
+  /**
+   * What kind of action it is. `default` is the primary button, for the main action.
+   * `secondary` is for the actions beside it, `destructive` for deleting or removing.
+   * `icon` holds a single icon and no text, and needs an `aria-label`.
+   */
+  variant?: "default" | "secondary" | "destructive" | "icon"
+  /** `sm` is for tight spaces such as table rows and toolbars. Does nothing on `icon`, which has one size. */
+  size?: "default" | "sm"
+  /** Puts the button's look on its child instead, such as a link that goes to another page. */
+  asChild?: boolean
+}
+
 // @elyx Design work/Agentic DS/controls/button.elyx
+/**
+ * Starts an action, such as saving, cancelling or deleting. Choose the variant by what the
+ * action does, not by its color. The label is text only: icons go in the `icon` variant.
+ */
 function Button({
   className,
   variant = "default",
   size = "default",
   asChild = false,
   ...props
-}: React.ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & {
-    asChild?: boolean
-  }) {
+}: ButtonProps) {
   const Comp = asChild ? Slot.Root : "button"
 
   return (

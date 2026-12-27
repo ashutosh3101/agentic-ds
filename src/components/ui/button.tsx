@@ -59,7 +59,7 @@ const buttonVariants = cva(
   }
 )
 
-type ButtonProps = React.ComponentProps<"button"> & {
+type ButtonProps = Omit<React.ComponentProps<"button">, "children" | "disabled"> & {
   /**
    * What kind of button it is. `primary` is for the main action, `secondary` for the actions
    * beside it, `danger` for deleting or removing. `icon` holds one icon and no text.

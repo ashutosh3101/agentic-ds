@@ -67,7 +67,7 @@
     --popover-foreground: var(--text-primary);
     --primary: var(--background-action-primary);
     --primary-foreground: var(--text-on-action-primary);
-    /* Not action-secondary: that matches the page and needs the border Button gets when it is built. */
+    /* Not action-secondary: that matches the page, and Badge has no border to set it apart. */
     --secondary: var(--background-subtle);
     --secondary-foreground: var(--text-on-action-secondary);
     --muted: var(--background-subtle);

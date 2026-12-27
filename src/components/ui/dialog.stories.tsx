@@ -20,7 +20,7 @@ const meta = preview.meta({
   render: (args) => (
     <Dialog {...args}>
       <DialogTrigger asChild>
-        <Button variant="outline">Open dialog</Button>
+        <Button variant="secondary">Open dialog</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -29,7 +29,7 @@ const meta = preview.meta({
         </DialogHeader>
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="outline">Cancel</Button>
+            <Button variant="secondary">Cancel</Button>
           </DialogClose>
           <DialogClose asChild>
             <Button>Confirm</Button>
@@ -59,7 +59,7 @@ export const Destructive = meta.story({
         </DialogHeader>
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="outline">Cancel</Button>
+            <Button variant="secondary">Cancel</Button>
           </DialogClose>
           <DialogClose asChild>
             <Button variant="destructive">Delete</Button>
@@ -97,7 +97,7 @@ export const NoCloseButton = meta.story({
   render: (args) => (
     <Dialog {...args}>
       <DialogTrigger asChild>
-        <Button variant="outline">Open</Button>
+        <Button variant="secondary">Open</Button>
       </DialogTrigger>
       <DialogContent showCloseButton={false}>
         <DialogHeader>

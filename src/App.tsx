@@ -74,8 +74,7 @@ export default function App() {
             </p>
           </div>
           <Button
-            variant="outline"
-            size="icon"
+            variant="icon"
             aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
             onClick={() => setDark((d) => !d)}
           >
@@ -86,8 +85,6 @@ export default function App() {
         <Section title="Button">
           <Button>Primary</Button>
           <Button variant="secondary">Secondary</Button>
-          <Button variant="outline">Outline</Button>
-          <Button variant="ghost">Ghost</Button>
           <Button variant="destructive">Delete</Button>
         </Section>
 
@@ -138,7 +135,7 @@ export default function App() {
         <Section title="Dialog">
           <Dialog>
             <DialogTrigger asChild>
-              <Button variant="outline">Open dialog</Button>
+              <Button variant="secondary">Open dialog</Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
@@ -149,7 +146,7 @@ export default function App() {
               </DialogHeader>
               <DialogFooter>
                 <DialogClose asChild>
-                  <Button variant="outline">Cancel</Button>
+                  <Button variant="secondary">Cancel</Button>
                 </DialogClose>
                 <DialogClose asChild>
                   <Button>Confirm</Button>

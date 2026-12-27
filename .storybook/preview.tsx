@@ -5,6 +5,7 @@ import addonThemes, { withThemeByClassName } from '@storybook/addon-themes';
 
 // Loads Tailwind and the shadcn theme tokens, same as the app.
 import '../src/index.css';
+import './preview.css';
 import { DocsPage } from './docs-page';
 
 export default definePreview({
@@ -16,7 +17,7 @@ export default definePreview({
       defaultTheme: 'light',
     }),
     (Story) => (
-      <div className="bg-background p-4 text-foreground">
+      <div className="p-4 text-foreground">
         <Story />
       </div>
     ),

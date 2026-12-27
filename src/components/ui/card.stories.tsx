@@ -12,7 +12,7 @@ const meta = preview.meta({
   decorators: [
     // Card has no border, so it needs the subtle page color behind it.
     (Story) => (
-      <div className="w-155 max-w-full bg-muted p-10">
+      <div data-surface="subtle" className="w-155 max-w-full p-10">
         <Story />
       </div>
     ),

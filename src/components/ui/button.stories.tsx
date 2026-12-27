@@ -49,6 +49,29 @@ function StateGrid(button: ComponentProps<typeof Button>) {
   );
 }
 
+const kinds = [
+  { label: 'Primary', variant: 'primary', children: 'Save' },
+  { label: 'Secondary', variant: 'secondary', children: 'Cancel' },
+  { label: 'Danger', variant: 'danger', children: 'Delete' },
+  { label: 'Icon button', variant: 'icon', children: <XIcon />, 'aria-label': 'Close' },
+] as const;
+
+/** One size or state, shown on each kind of button that has it. */
+function KindRow({ size, disabled }: Pick<ComponentProps<typeof Button>, 'size' | 'disabled'>) {
+  return (
+    <div className="flex gap-8 text-xs text-muted-foreground">
+      {kinds
+        .filter(({ variant }) => size !== 'small' || variant !== 'icon')
+        .map(({ label, ...button }) => (
+          <div key={label} className="flex flex-col items-start gap-3">
+            {label}
+            <Button {...button} size={size} disabled={disabled} />
+          </div>
+        ))}
+    </div>
+  );
+}
+
 const meta = preview.meta({
   title: 'Components/Button',
   component: Button,
@@ -79,8 +102,10 @@ export const Playground = meta.story({
     ),
 });
 
-// One story per kind, named as in the Elyx file. People see the grid of sizes and states.
-// Agents see the single button in `args` and the description, because the grid is a decorator.
+// One story per choice an agent makes, named as in the Elyx file, with when to use it:
+// which kind (Primary, Secondary, Danger, Icon Button), which size (Small), which state (Disabled).
+// Hover, pressed and focus happen by themselves, so they only appear in the grids.
+// People see the grid or row. Agents see the single button in `args`, because those are decorators.
 
 /**
  * The one action you most want people to take, such as saving a form. Use one per screen or
@@ -101,7 +126,7 @@ export const Primary = meta.story({
       focusVisible: '.state-focus',
     },
   },
-  // Runs in all four: click, then keyboard, then the disabled buttons.
+  // Runs in all four kinds: click, then keyboard, then the disabled buttons.
   play: async ({ canvas, userEvent }) => {
     const buttons = canvas.getAllByRole('button');
     const button = buttons[0];
@@ -155,4 +180,35 @@ export const Danger = Primary.extend({
 export const IconButton = Primary.extend({
   args: { variant: 'icon', 'aria-label': 'Close', children: <XIcon /> },
   argTypes: { children: { control: false } },
+});
+
+/**
+ * For tight spaces, such as a table row or a toolbar. Everywhere else, including forms and
+ * dialogs, leave `size` out to get medium. Don't mix sizes in one group of buttons. The icon
+ * button has one size, so this doesn't apply to it.
+ *
+ * @summary Size for table rows and toolbars. Everywhere else, use medium
+ */
+export const Small = meta.story({
+  args: { variant: 'secondary', size: 'small', children: 'Edit' },
+  decorators: [(_Story, { args }) => <KindRow size={args.size} />],
+  parameters: { controls: { disable: true } },
+});
+
+/**
+ * An action that can't be used yet, such as saving before anything has changed. Make it clear
+ * nearby what is missing, because a disabled button can't explain itself. If the action will
+ * never be available to this person, leave the button out instead.
+ *
+ * @summary State for an action that can't be used yet. Show nearby what is missing
+ */
+export const Disabled = meta.story({
+  args: { variant: 'primary', disabled: true, children: 'Save changes' },
+  decorators: [(_Story, { args }) => <KindRow disabled={args.disabled} />],
+  parameters: { controls: { disable: true } },
+  play: async ({ canvas }) => {
+    for (const button of canvas.getAllByRole('button')) {
+      await expect(button).toBeDisabled();
+    }
+  },
 });

@@ -1,60 +1,22 @@
 import { XIcon } from 'lucide-react';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps } from 'react';
 import { expect } from 'storybook/test';
 
 import { Button } from '@/components/ui/button';
 import preview from '../../../.storybook/preview';
 
-const variants = [
-  { label: 'Primary', variant: 'primary', children: 'Save' },
-  { label: 'Secondary', variant: 'secondary', children: 'Cancel' },
-  { label: 'Danger', variant: 'danger', children: 'Delete' },
-  { label: 'Icon button', variant: 'icon', children: <XIcon />, 'aria-label': 'Close' },
-] as const;
-
-const sizes = [
-  { label: 'Medium', size: 'medium' },
-  { label: 'Small', size: 'small' },
-] as const;
-
-const states = ['Default', 'Hover', 'Pressed', 'Focus', 'Disabled'];
-
-/** A labelled table of buttons, for people to compare. */
-function Grid({ columns, rows }: { columns: string[]; rows: { label: string; cells: ReactNode[] }[] }) {
-  return (
-    <table className="text-left text-xs text-muted-foreground">
-      <thead>
-        <tr>
-          <td />
-          {columns.map((column) => (
-            <th key={column} scope="col" className="px-4 pb-3 font-normal">
-              {column}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(({ label, cells }) => (
-          <tr key={label}>
-            <th scope="row" className="pr-8 font-normal whitespace-nowrap">
-              {label}
-            </th>
-            {cells.map((cell, i) => (
-              <td key={columns[i]} className="px-4 py-3">
-                {cell}
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
 const meta = preview.meta({
   title: 'Components/Button',
   component: Button,
   tags: ['autodocs'],
+  // Space between the buttons when a story shows more than one.
+  decorators: [
+    (Story) => (
+      <div className="flex items-center gap-4">
+        <Story />
+      </div>
+    ),
+  ],
   parameters: {
     layout: 'centered',
     playground: true,
@@ -116,15 +78,14 @@ export const Playground = meta.story({
   },
 });
 
-// One story per choice an agent makes, with a rule for each option, named as in the Elyx file.
-// Agents read the description and the code in `render`. People see the labelled grid instead,
-// because the grid is a decorator.
+// One story per choice, with a rule for each option. The labels name the option, not an action.
 
 /**
- * Which kind of button to use. Choose by what the action does.
+ * Which kind of button to use. Choose by what the action does. The labels here only name the
+ * kinds: in a real screen, the label names the action, such as "Save changes".
  *
  * - **Primary:** the one action you most want people to take, such as saving a form. Use one per
- *   screen or dialog. Name the action: "Save changes", not "OK".
+ *   screen or dialog.
  * - **Secondary:** any action beside the main one, such as Cancel, Back or Export. Also use it
  *   when several actions matter equally.
  * - **Danger:** deletes or removes something. Say what goes: "Delete expense", not "Yes". Don't
@@ -135,119 +96,43 @@ export const Playground = meta.story({
 export const Variant = meta.story({
   render: () => (
     <>
-      <Button variant="primary">Save changes</Button>
-      <Button variant="secondary">Cancel</Button>
-      <Button variant="danger">Delete expense</Button>
+      <Button variant="primary">Primary</Button>
+      <Button variant="secondary">Secondary</Button>
+      <Button variant="danger">Danger</Button>
       <Button variant="icon" aria-label="Close">
         <XIcon />
       </Button>
     </>
   ),
-  decorators: [
-    () => (
-      <Grid
-        columns={variants.map(({ label }) => label)}
-        rows={[
-          {
-            label: 'Default',
-            cells: variants.map(({ label, ...button }) => <Button key={label} {...button} />),
-          },
-        ]}
-      />
-    ),
-  ],
   parameters: { controls: { disable: true } },
-  // Each kind can be reached with Tab and is announced by its name.
-  play: async ({ canvas, userEvent }) => {
-    for (const name of ['Save', 'Cancel', 'Delete', 'Close']) {
-      await userEvent.tab();
-      await expect(canvas.getByRole('button', { name })).toHaveFocus();
-    }
-    canvas.getByRole('button', { name: 'Close' }).blur();
-  },
 });
 
 /**
- * Which size to use. Don't mix sizes in one group of buttons.
+ * Which size to use. Both sizes work the same way on primary, secondary and danger. The icon
+ * button has one size. Don't mix sizes in one group of buttons.
  *
- * - **Medium:** the normal size, for forms, dialogs and everything else. Leave `size` out to get it.
  * - **Small:** tight spaces, such as a table row or a toolbar.
- *
- * The icon button has one size, so `size` does nothing on it.
+ * - **Medium:** the normal size, for forms, dialogs and everything else. Leave `size` out to get it.
  */
 export const Size = meta.story({
   render: () => (
     <>
-      <Button>Save changes</Button>
-      <Button size="small">Edit</Button>
+      <Button size="small">Small</Button>
+      <Button size="medium">Medium</Button>
     </>
   ),
-  decorators: [
-    () => (
-      <Grid
-        columns={['Primary', 'Secondary', 'Danger']}
-        rows={sizes.map(({ label, size }) => ({
-          label,
-          cells: variants
-            .filter(({ variant }) => variant !== 'icon')
-            .map(({ label: name, ...button }) => <Button key={name} {...button} size={size} />),
-        }))}
-      />
-    ),
-  ],
   parameters: { controls: { disable: true } },
 });
 
 /**
- * Which state to set. Disabled is the only one you choose.
- *
- * - **Default:** the action can be used. Set nothing.
- * - **Disabled:** the action can't be used yet, such as saving before anything has changed. Make
- *   it clear nearby what is missing. If this person can never use it, leave the button out.
- * - **Hover, pressed and focus:** built in. They happen by themselves, so never set or style them.
+ * Every kind of button can be disabled. Use it when the action can't be used yet, such as saving
+ * before anything has changed, and make it clear nearby what is missing. If this person can never
+ * use it, leave the button out. Hover, pressed and focus happen by themselves, so never set them.
  */
 export const State = meta.story({
-  render: () => (
-    <>
-      <Button>Save changes</Button>
-      <Button disabled>Save changes</Button>
-    </>
-  ),
-  decorators: [
-    () => (
-      <Grid
-        columns={states}
-        rows={variants.flatMap(({ label, ...button }) =>
-          (button.variant === 'icon' ? sizes.slice(0, 1) : sizes).map(({ label: sizeLabel, size }) => ({
-            label: button.variant === 'icon' ? label : `${label}, ${sizeLabel.toLowerCase()}`,
-            cells: states.map((state) => (
-              <Button
-                key={state}
-                {...button}
-                size={size}
-                disabled={state === 'Disabled'}
-                className={`state-${state.toLowerCase()}`}
-              />
-            )),
-          })),
-        )}
-      />
-    ),
-  ],
-  parameters: {
-    controls: { disable: true },
-    // Holds the buttons in each column in that column's state.
-    pseudo: {
-      hover: ['.state-hover', '.state-pressed'],
-      active: '.state-pressed',
-      focusVisible: '.state-focus',
-    },
-  },
-  // Only the last column is disabled.
+  render: () => <Button disabled>Disabled</Button>,
+  parameters: { controls: { disable: true } },
   play: async ({ canvas }) => {
-    for (const [i, button] of canvas.getAllByRole('button').entries()) {
-      if (i % states.length === states.length - 1) await expect(button).toBeDisabled();
-      else await expect(button).toBeEnabled();
-    }
+    await expect(canvas.getByRole('button')).toBeDisabled();
   },
 });

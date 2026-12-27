@@ -10,8 +10,7 @@ export default defineMain({
     "@storybook/addon-vitest",
     "@storybook/addon-a11y",
     "@storybook/addon-docs",
-    "@storybook/addon-themes",
-    "storybook-addon-pseudo-states"
+    "@storybook/addon-themes"
   ],
   "framework": "@storybook/react-vite"
 });

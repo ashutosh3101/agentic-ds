@@ -82,13 +82,7 @@ export const Examples = meta.story({
     <>
       <Card>
         <h2 className="text-base font-semibold">Profile</h2>
-        <div className="flex w-full flex-col gap-1">
-          <label htmlFor="card-name" className="font-medium">
-            Name
-          </label>
-          <Input id="card-name" defaultValue="Asha Rao" />
-          <p className="text-xs text-muted-foreground">Shown on your reports</p>
-        </div>
+        <Input label="Name" help="Shown on your reports" defaultValue="Asha Rao" />
         <Button>Save changes</Button>
       </Card>
       <Card className="flex-row justify-between">

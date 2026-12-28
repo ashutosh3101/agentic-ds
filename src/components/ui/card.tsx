@@ -1,11 +1,20 @@
 import * as React from "react"
 import { cn } from "cn"
 
-// A plain container. The screen decides what goes inside and how it's laid out:
-// content stacks in a column, or pass `flex-row justify-between` for a row.
-// It has no border, so place it on `bg-muted`, not on `bg-background`.
+type CardProps = Omit<React.ComponentProps<"div">, "children" | "className"> & {
+  /** What goes inside the card. Anything fits: text, inputs, buttons. */
+  children?: React.ReactNode
+  /** Leave out to stack the content in a column. `flex-row justify-between` puts it side by side. */
+  className?: string
+}
+
 // @elyx Design work/Agentic DS/controls/card.elyx#card
-function Card({ className, ...props }: React.ComponentProps<"div">) {
+/**
+ * Groups content that belongs together, such as one section of a settings page. It has no border,
+ * so place it on the subtle page color, `bg-muted`, or its edges disappear. Don't put a card
+ * inside a card.
+ */
+function Card({ className, ...props }: CardProps) {
   return (
     <div
       data-slot="card"

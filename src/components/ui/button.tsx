@@ -6,7 +6,7 @@ import { Slot } from "radix-ui"
 // The raised look is a 1.5px edge under the button, in --edge.
 // Pressing moves the button down 1px and shrinks the edge. Focus swaps the edge for a ring.
 const raised =
-  "border border-transparent shadow-[0_1.5px_0_0_var(--edge)] active:translate-y-px not-focus-visible:active:shadow-[0_0.5px_0_0_var(--edge)] disabled:shadow-none"
+  "border border-transparent shadow-[0_1.5px_0_0_var(--edge)] active:translate-y-px data-pressed:translate-y-px not-focus-visible:active:shadow-[0_0.5px_0_0_var(--edge)] disabled:shadow-none"
 
 const filledDisabled =
   "disabled:bg-(--background-disabled) disabled:text-(--text-disabled)"
@@ -78,6 +78,15 @@ type ButtonProps = Omit<React.ComponentProps<"button">, "children" | "disabled">
   asChild?: boolean
 }
 
+// Browsers only show the pressed look for Space, so this adds it for Enter, until the key is let go.
+// It listens on the window because pressing can move focus away, such as into a dialog.
+function showPressedOnEnter(event: React.KeyboardEvent<HTMLButtonElement>) {
+  if (event.key !== "Enter" || event.repeat) return
+  const button = event.currentTarget
+  button.setAttribute("data-pressed", "")
+  window.addEventListener("keyup", () => button.removeAttribute("data-pressed"), { once: true })
+}
+
 // @elyx Design work/Agentic DS/controls/button.elyx
 /**
  * Starts an action, such as saving, cancelling or deleting. Choose the variant by what the
@@ -89,6 +98,7 @@ function Button({
   variant = "primary",
   size = "medium",
   asChild = false,
+  onKeyDown,
   ...props
 }: ButtonProps) {
   const Comp = asChild ? Slot.Root : "button"
@@ -99,6 +109,10 @@ function Button({
       data-variant={variant}
       data-size={size}
       className={cn(buttonVariants({ variant, size, className }))}
+      onKeyDown={(event) => {
+        showPressedOnEnter(event)
+        onKeyDown?.(event)
+      }}
       {...props}
     />
   )

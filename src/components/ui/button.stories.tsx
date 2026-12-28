@@ -70,7 +70,11 @@ export const Playground = meta.story({
     button.blur();
     await userEvent.tab();
     await expect(button).toHaveFocus();
-    await userEvent.keyboard('{Enter}');
+    // Holding Enter shows the pressed look, the same as Space.
+    await userEvent.keyboard('{Enter>}');
+    await expect(button).toHaveAttribute('data-pressed');
+    await userEvent.keyboard('{/Enter}');
+    await expect(button).not.toHaveAttribute('data-pressed');
     await userEvent.keyboard(' ');
     await expect(clicks).toBe(3);
 

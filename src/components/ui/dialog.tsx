@@ -38,8 +38,15 @@ function focusFirstField(event: Event) {
 
 // @elyx Design work/Agentic DS/controls/dialog.elyx
 /**
- * A card that opens on top of the page, with its title, close icon, Cancel and main button built in.
- * The close icon, Cancel, Escape and a click outside all close it without saving.
+ * Use Dialog for:
+ *
+ * - **A short flow** that creates or adds something, such as an expense. Not for a long flow.
+ * - **A confirmation**, such as before deleting.
+ *
+ * Don't use it only to show information.
+ *
+ * The title, close icon, Cancel and main button are built in. The close icon, Cancel, Escape and a
+ * click outside all close it without saving.
  */
 function Dialog({
   trigger,

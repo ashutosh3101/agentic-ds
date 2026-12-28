@@ -9,6 +9,7 @@ Always use the components in `src/components/ui/`, use theme tokens (e.g. `bg-pr
 - **Rounded corners:** when elements are nested, like a card on a card, the outer radius is the inner radius plus the padding.
 - **Primary action:** always aim for only one primary action in a flow or screen.
 - **Save in a form:** when all the fields are empty, keep the save action disabled. When some are filled and some are not, it's fine to keep it enabled, because it can then show errors on the fields that are mandatory or wrong.
+- **Last item in a list:** never put a line below it.
 - **Help text:** use it on a field sparingly, only when it is extremely needed and the label alone is not enough.
 
 ## Match the design

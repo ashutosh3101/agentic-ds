@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import { useState, type ComponentProps } from 'react';
 import { expect, screen, waitFor, within } from 'storybook/test';
 
 import { Button } from '@/components/ui/button';
@@ -26,6 +26,7 @@ export const Playground = meta.story({
     children: 'Anything can go in here',
     cancel: 'Cancel',
     save: 'Save',
+    saveDisabled: false,
     danger: false,
   },
   argTypes: {
@@ -45,6 +46,7 @@ export const Playground = meta.story({
             `title=${JSON.stringify(args.title)}`,
             args.cancel !== 'Cancel' && `cancel=${JSON.stringify(args.cancel)}`,
             args.save !== 'Save' && `save=${JSON.stringify(args.save)}`,
+            args.saveDisabled && 'saveDisabled',
             args.danger && 'danger',
           ];
           return `<Dialog\n  ${lines.filter(Boolean).join('\n  ')}\n>\n  ${args.children}\n</Dialog>`;
@@ -97,6 +99,82 @@ export const AddExpense = meta.story({
     canvas.getByRole('button', { name: 'Add expense' }).click();
     const dialog = await screen.findByRole('dialog', { name: 'Add expense' });
     await waitFor(() => expect(within(dialog).getByRole('textbox', { name: 'Amount' })).toHaveFocus());
+  },
+});
+
+/**
+ * Save stays disabled while every field is empty. Once something is filled in it works, and pressing
+ * it shows an error on each field that still needs an answer.
+ */
+export const EmptyForm = meta.story({
+  name: 'Example: Empty form',
+  render: function EmptyForm() {
+    const [amount, setAmount] = useState('');
+    const [note, setNote] = useState('');
+    const [showErrors, setShowErrors] = useState(false);
+
+    return (
+      <Dialog
+        trigger={<Button>Add expense</Button>}
+        title="Add expense"
+        saveDisabled={!amount && !note}
+        onSave={() => {
+          setShowErrors(true);
+          return amount !== '';
+        }}
+        onOpenChange={() => {
+          setAmount('');
+          setNote('');
+          setShowErrors(false);
+        }}
+      >
+        <Input
+          variant="amount"
+          label="Amount"
+          placeholder="0.00"
+          value={amount}
+          onChange={(event) => setAmount(event.target.value)}
+          error={showErrors && !amount ? 'Enter an amount' : undefined}
+        />
+        <Input
+          label="Note"
+          placeholder="What was it for?"
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+        />
+      </Dialog>
+    );
+  },
+  parameters: {
+    controls: { disable: true },
+    docs: { story: { inline: false, height: '440px' } },
+  },
+  play: async ({ canvas, userEvent }) => {
+    canvas.getByRole('button', { name: 'Add expense' }).click();
+    const dialog = within(await screen.findByRole('dialog', { name: 'Add expense' }));
+    const save = dialog.getByRole('button', { name: 'Save' });
+    const amount = dialog.getByRole('textbox', { name: 'Amount' });
+    const note = dialog.getByRole('textbox', { name: 'Note' });
+
+    // Empty: Save is disabled, and Enter in a field doesn't save either.
+    await expect(save).toBeDisabled();
+    await userEvent.type(amount, '{Enter}');
+    await expect(amount).toBeValid();
+    await expect(amount).toBeVisible();
+
+    // Partly filled: Save works, and shows what is missing.
+    await userEvent.type(note, 'Lunch');
+    await expect(save).toBeEnabled();
+    await userEvent.click(save);
+    await expect(amount).toHaveAccessibleDescription('Enter an amount');
+
+    // Empty again, the way people first see it.
+    await userEvent.clear(note);
+    await userEvent.click(dialog.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    canvas.getByRole('button', { name: 'Add expense' }).click();
+    const reopened = within(await screen.findByRole('dialog', { name: 'Add expense' }));
+    await expect(reopened.getByRole('button', { name: 'Save' })).toBeDisabled();
   },
 });
 

@@ -6,6 +6,16 @@ Rules for AI agents working in this design system.
 
 Until then: use the components in `src/components/ui/`, use theme tokens (e.g. `bg-primary`, `text-muted-foreground`) instead of raw colors, and give every component a story.
 
+## Match the design
+
+The Elyx files in `Design work/Agentic DS/` are the source. The code uses the same names and the same values.
+
+- Copy every value exactly: padding, gaps, corners, borders, shadows, colors, and text sizes. Never adjust a number to make the result look right.
+- If the code can't use the design's value, stop and tell the user why, before you choose another one.
+- Elyx draws borders inside the box, where they take no space. In code, draw them with `outline outline-1 -outline-offset-1`, not `border`, so the padding stays the design's number.
+- After you change a component, a token, or an Elyx file, run `npm run check:design`. It compares the components with their designs in light and dark. Fix the code, never the check, until it finds no differences.
+- A new component gets an entry in `scripts/check-design/components.tsx`.
+
 <!-- BEGIN:storybook-skills -->
 <!-- Storybook updates this section on upgrade. Remove both markers to keep your own edits. -->
 

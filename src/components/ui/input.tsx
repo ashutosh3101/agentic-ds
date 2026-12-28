@@ -58,7 +58,7 @@ function Input({
       data-slot="input"
       data-variant={variant}
       data-size={size}
-      className={cn("flex w-full min-w-0 flex-col gap-1", className)}
+      className={cn("flex w-full min-w-0 flex-col items-start gap-1", className)}
     >
       <label
         htmlFor={inputId}
@@ -66,18 +66,18 @@ function Input({
       >
         {label}
       </label>
-      {/* The field. Padding is the design's value minus the 1px border. */}
+      {/* The field. The border is an outline, drawn inside like in Elyx, so it takes no space from the padding. */}
       <div
         // Clicking the prefix or the padding also starts typing.
         onClick={(event) => event.currentTarget.querySelector("input")?.focus()}
         className={cn(
-          "flex w-full cursor-text items-center gap-1 rounded-lg border bg-(--background-surface) text-(--text-secondary) transition-[border-color,box-shadow] duration-100",
+          "flex w-full cursor-text items-center gap-1 rounded-lg outline-1 -outline-offset-1 outline-solid bg-(--background-surface) text-(--text-secondary) transition-[outline-color,box-shadow] duration-100",
           "focus-within:shadow-[0_0_0_var(--stroke-focus-gap)_var(--background-surface),0_0_0_var(--stroke-focus-ring)_var(--border-focus)]",
-          "has-disabled:cursor-not-allowed has-disabled:border-transparent has-disabled:bg-(--background-disabled) has-disabled:text-(--text-disabled)",
-          error ? "border-(--border-danger)" : "border-(--border-default) hover:border-(--border-default-hover)",
+          "has-disabled:cursor-not-allowed has-disabled:outline-transparent has-disabled:bg-(--background-disabled) has-disabled:text-(--text-disabled)",
+          error ? "outline-(--border-danger)" : "outline-(--border-default) hover:outline-(--border-default-hover)",
           small
-            ? "px-[calc(--spacing(2)-1px)] py-[calc(--spacing(1)-1px)] text-xs"
-            : "px-[calc(--spacing(3)-1px)] py-[calc(--spacing(2)-1px)] text-sm"
+            ? "px-2 py-1 text-xs"
+            : "px-3 py-2 text-sm"
         )}
       >
         {amount && prefix && <span className="shrink-0 select-none">{prefix}</span>}

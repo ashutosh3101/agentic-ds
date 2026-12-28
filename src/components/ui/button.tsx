@@ -6,7 +6,7 @@ import { Slot } from "radix-ui"
 // The raised look is a 1.5px edge under the button, in --edge.
 // Pressing moves the button down 1px and shrinks the edge. Focus swaps the edge for a ring.
 const raised =
-  "border border-transparent shadow-[0_1.5px_0_0_var(--edge)] active:translate-y-px data-pressed:translate-y-px not-focus-visible:active:shadow-[0_0.5px_0_0_var(--edge)] disabled:shadow-none"
+  "shadow-[0_1.5px_0_0_var(--edge)] active:translate-y-px data-pressed:translate-y-px not-focus-visible:active:shadow-[0_0.5px_0_0_var(--edge)] disabled:shadow-none"
 
 const filledDisabled =
   "disabled:bg-(--background-disabled) disabled:text-(--text-disabled)"
@@ -23,7 +23,8 @@ const buttonVariants = cva(
         ],
         secondary: [
           raised,
-          "border-(--border-default) bg-(--background-action-secondary) text-(--text-on-action-secondary) [--edge:var(--border-default)] hover:bg-(--background-action-secondary-hover) disabled:text-(--text-disabled)",
+          // The border is an outline, drawn inside like in Elyx, so it takes no space from the padding.
+          "outline-1 -outline-offset-1 outline-(--border-default) outline-solid bg-(--background-action-secondary) text-(--text-on-action-secondary) [--edge:var(--border-default)] hover:bg-(--background-action-secondary-hover) disabled:text-(--text-disabled)",
         ],
         danger: [
           raised,
@@ -39,16 +40,15 @@ const buttonVariants = cva(
       },
     },
     compoundVariants: [
-      // Padding is the design's value minus the 1px border.
       {
         variant: ["primary", "secondary", "danger"],
         size: "medium",
-        class: "px-[calc(--spacing(3)-1px)] py-[calc(--spacing(2)-1px)] text-sm",
+        class: "px-3 py-2 text-sm",
       },
       {
         variant: ["primary", "secondary", "danger"],
         size: "small",
-        class: "px-[calc(--spacing(2)-1px)] py-[calc(--spacing(1)-1px)] text-xs",
+        class: "px-2 py-1 text-xs",
       },
       { variant: "icon", class: "rounded-sm p-2" },
     ],

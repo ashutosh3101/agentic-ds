@@ -16,13 +16,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+import { Select } from '@/components/ui/select'
 import {
   Table,
   TableBody,
@@ -86,16 +80,7 @@ export default function App() {
         </Section>
 
         <Section title="Select">
-          <Select>
-            <SelectTrigger className="w-48">
-              <SelectValue placeholder="Pick a fruit" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="apple">Apple</SelectItem>
-              <SelectItem value="banana">Banana</SelectItem>
-              <SelectItem value="mango">Mango</SelectItem>
-            </SelectContent>
-          </Select>
+          <Select label="Category" options={['Food', 'Travel', 'Bills', 'Shopping']} className="max-w-xs" />
         </Section>
 
         <Section title="Checkbox">

@@ -10,13 +10,15 @@ export type Rule = { layer: string; isText: boolean; css: string }
 const root = createRoot(document.getElementById('code')!)
 const design = document.getElementById('design')!
 
-/** Shows the code for one Elyx frame. Returns the element to hover, press or focus. */
+const wordsOf = (frame: string) => (word: string) => frame.split('-').includes(word)
+
+/** Shows the code for one Elyx frame. Returns what to click, hover, press or focus. */
 function show(name: string, frame: string, dark: boolean) {
-  const words = frame.split('-')
+  const has = wordsOf(frame)
   document.documentElement.classList.toggle('dark', dark)
   flushSync(() => root.render(null)) // Start fresh, so no text or focus is left over.
-  flushSync(() => root.render(components[name].render((word) => words.includes(word))))
-  return components[name].target
+  flushSync(() => root.render(components[name].render(has)))
+  return { target: components[name].target, ...components[name].steps?.(has) }
 }
 
 function border(style: CSSStyleDeclaration) {
@@ -46,6 +48,7 @@ function read(element: Element, isText: boolean, isIcon: boolean): Record<string
       'text size': style.fontSize,
       'text weight': style.fontWeight,
       'line height': style.lineHeight,
+      visibility: style.visibility,
       font: style.fontFamily.replaceAll('"', '').split(/ Variable|,/)[0],
     }
   }
@@ -61,6 +64,7 @@ function read(element: Element, isText: boolean, isIcon: boolean): Record<string
     gap: style.columnGap === 'normal' ? '0px' : style.columnGap,
     direction: isFlex ? style.flexDirection : 'none',
     align: isFlex ? style.alignItems : 'none',
+    justify: style.justifyContent === 'normal' ? 'flex-start' : style.justifyContent,
     corners: style.borderRadius,
     background: style.backgroundColor,
     border: border(style),
@@ -69,20 +73,33 @@ function read(element: Element, isText: boolean, isIcon: boolean): Record<string
 }
 
 /** Compares the shown component with the design's rules, and returns what differs. */
-function compare(name: string, rules: Rule[], height: number) {
-  const { layers } = components[name]
+function compare(name: string, frame: string, rules: Rule[], height: number) {
+  const { layers: entryLayers, spaces = {} } = components[name]
+  const layers = typeof entryLayers === 'function' ? entryLayers(wordsOf(frame)) : entryLayers
   const problems: string[] = []
 
   for (const { layer, isText, css } of rules) {
     const label = layer || name
-    const element = layer in layers ? document.querySelector(`#code ${layers[layer]}`) : null
+    const sample = document.createElement('div')
+    sample.style.cssText = css
+    design.replaceChildren(sample)
+
+    if (layer in spaces) {
+      const [above, below] = spaces[layer].map((selector) => document.querySelector(selector)?.getBoundingClientRect())
+      const wanted = getComputedStyle(sample).paddingTop
+      const found = above && below ? `${below.top - above.bottom}px` : 'nothing'
+      if (wanted !== found) problems.push(`${label} space: design ${wanted}, code ${found}`)
+      continue
+    }
+
+    // `field/value` looks for `field/value` first, then `value`.
+    const parts = layer.split('/')
+    const key = parts.map((_, index) => parts.slice(index).join('/')).find((path) => path in layers)
+    const element = key === undefined ? null : document.querySelector(layers[key])
     if (!element) {
       problems.push(`${label}: in the design, but not found in the code`)
       continue
     }
-    const sample = document.createElement('div')
-    sample.style.cssText = css
-    design.replaceChildren(sample)
     const isIcon = !isText && element instanceof SVGElement
     const wanted = read(sample, isText, isIcon)
     const found = read(element, isText, isIcon)

@@ -3,13 +3,7 @@ import type { ComponentProps } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Select } from '@/components/ui/select';
 import preview from '../../../.storybook/preview';
 
 const meta = preview.meta({
@@ -90,15 +84,14 @@ export const Examples = meta.story({
           <p className="font-medium text-muted-foreground">Total spent</p>
           <p className="text-4xl font-light">₹ 78,000.00</p>
         </div>
-        <Select defaultValue="all">
-          <SelectTrigger size="sm" aria-label="Period">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All time</SelectItem>
-            <SelectItem value="month">This month</SelectItem>
-          </SelectContent>
-        </Select>
+        <Select
+          label="Period"
+          hideLabel
+          size="small"
+          options={['All time', 'This month']}
+          defaultValue="All time"
+          className="w-fit"
+        />
       </Card>
     </>
   ),

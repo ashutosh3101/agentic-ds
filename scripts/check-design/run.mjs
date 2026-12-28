@@ -24,7 +24,8 @@ function readDesign(file, frame, theme) {
   const context = theme === 'dark' ? ['--context', 'appearance=dark'] : []
   const { rules } = elyx('css', file, '--ref', frame, '--format', 'json', ...context)
   return rules.map(({ name, target, declarations }) => ({
-    layer: target.overridePath ? name : '',
+    // The path of layer names, such as `field/value`. Empty for the component itself.
+    layer: name === frame ? '' : target.overridePath.split('/').slice(1).map((part) => part.split('.').at(-1)).join('/') || name,
     isText: declarations.some(({ property }) => property === 'font-size'),
     css: declarations.map(({ property, value }) => `${property}: ${value}`).join('; '),
   }))
@@ -72,15 +73,17 @@ try {
       const height = readHeight(file, frame, name)
       for (const theme of ['light', 'dark']) {
         const rules = readDesign(file, frame, theme)
-        const target = await page.evaluate(([name, frame, dark]) => window.checkDesign.show(name, frame, dark), [name, frame, theme === 'dark'])
+        const { target, click, hover } = await page.evaluate(([name, frame, dark]) => window.checkDesign.show(name, frame, dark), [name, frame, theme === 'dark'])
         const element = page.locator(`#code ${target}`)
 
         await page.mouse.move(0, 0)
         if (/-(hover|pressed)$/.test(frame)) await element.hover()
         if (frame.endsWith('-pressed')) await page.mouse.down()
         if (frame.endsWith('-focus')) await page.keyboard.press('Tab')
+        if (click) await page.locator(click).click()
+        if (hover) await page.locator(hover).hover()
 
-        for (const problem of await page.evaluate(([name, rules, height]) => window.checkDesign.compare(name, rules, height), [name, rules, height])) {
+        for (const problem of await page.evaluate(([name, frame, rules, height]) => window.checkDesign.compare(name, frame, rules, height), [name, frame, rules, height])) {
           const where = problems.get(`${frame} | ${problem}`) ?? []
           problems.set(`${frame} | ${problem}`, [...where, theme])
         }

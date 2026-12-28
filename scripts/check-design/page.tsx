@@ -32,8 +32,19 @@ function border(style: CSSStyleDeclaration) {
   return color === 'rgba(0, 0, 0, 0)' ? (isOutline ? 'none' : `${width} invisible`) : `${width} ${color}`
 }
 
+const shadowsOf = (value: string) => value.split(/,(?![^(]*\))/).map((layer) => layer.trim())
+
+/** A line on the bottom edge only. In code it is a shadow inside the box, so it takes no space either. */
+const insideLine = /^(.+\)) 0px -([\d.]+px) 0px 0px inset$/
+function line(style: CSSStyleDeclaration) {
+  const inside = shadowsOf(style.boxShadow).map((layer) => layer.match(insideLine)).find(Boolean)
+  if (inside) return `${inside[2]} ${inside[1]}`
+  const isOnlyBottom = style.borderBottomWidth !== '0px' && style.borderTopWidth === '0px'
+  return isOnlyBottom ? `${style.borderBottomWidth} ${style.borderBottomColor}` : 'none'
+}
+
 function shadow(value: string) {
-  const layers = value.split(/,(?![^(]*\))/).map((layer) => layer.trim())
+  const layers = shadowsOf(value).filter((layer) => !insideLine.test(layer))
   return layers.filter((layer) => layer !== 'none' && !layer.startsWith('rgba(0, 0, 0, 0)')).sort().join(' + ') || 'none'
 }
 
@@ -68,15 +79,23 @@ function read(element: Element, isText: boolean, isIcon: boolean): Record<string
     corners: style.borderRadius,
     background: style.backgroundColor,
     border: border(style),
+    'line below': line(style),
     shadow: shadow(style.boxShadow),
   }
 }
 
 /** Compares the shown component with the design's rules, and returns what differs. */
 function compare(name: string, frame: string, rules: Rule[], height: number) {
-  const { layers: entryLayers, spaces = {} } = components[name]
+  const { layers: entryLayers, spaces = {}, hidden } = components[name]
   const layers = typeof entryLayers === 'function' ? entryLayers(wordsOf(frame)) : entryLayers
   const problems: string[] = []
+
+  for (const selector of hidden?.(wordsOf(frame)) ?? []) {
+    const elements = [...document.querySelectorAll(selector)]
+    // Text for screen readers only is 1px wide.
+    if (!elements.length) problems.push(`${selector}: not found in the code`)
+    if (elements.some((element) => element.getBoundingClientRect().width > 1)) problems.push(`${selector}: hidden in the design, but shows in the code`)
+  }
 
   for (const { layer, isText, css } of rules) {
     const label = layer || name

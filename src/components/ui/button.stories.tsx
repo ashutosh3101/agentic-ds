@@ -115,7 +115,7 @@ export const Variant = meta.story({
  * Which size to use. Both sizes work the same way on primary, secondary and danger. The icon
  * button has one size. Don't mix sizes in one group of buttons.
  *
- * - **Small:** tight spaces, such as a table row or a toolbar.
+ * - **Small:** tight spaces, such as a list row or a toolbar.
  * - **Medium:** the normal size, for forms, dialogs and everything else. Leave `size` out to get it.
  */
 export const Size = meta.story({

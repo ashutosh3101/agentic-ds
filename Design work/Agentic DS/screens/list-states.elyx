@@ -3,7 +3,7 @@ import "tokens/colors.elyx" as colors
 import "tokens/spacings.elyx" as spacings
 import "resources/fonts/textstyles.elyx" as textstyles
 import "controls/card.elyx" as card
-import "controls/table.elyx" as table
+import "controls/list.elyx" as list
 import "controls/button.elyx" as button
 
 @with-context(appearance)
@@ -17,10 +17,10 @@ light-sheet = frame {
   overflow: .clip,
   children: [
     title,
-    head-table,
-    table-default,
+    head-list,
+    list-default,
     head-empty,
-    table-no-expenses,
+    list-no-expenses,
     head-rows,
     row-card
   ],
@@ -28,17 +28,17 @@ light-sheet = frame {
   title = text : textstyles.heading-medium-emphasis {
     left: 40px,
     top: 32px,
-    contents: "Table, light"
+    contents: "List, light"
   }
 
-  head-table = text : textstyles.body-small {
+  head-list = text : textstyles.body-small {
     left: 40px,
     top: 84px,
     contents: "With expenses",
     fill[0].color: colors.Text.secondary
   }
 
-  table-default = frame : table.table {
+  list-default = frame : list.list {
     left: 40px,
     top: 112px
   }
@@ -50,7 +50,7 @@ light-sheet = frame {
     fill[0].color: colors.Text.secondary
   }
 
-  table-no-expenses = frame : table.table-empty {
+  list-no-expenses = frame : list.list-empty {
     left: 40px,
     top: 540px
   }
@@ -69,17 +69,24 @@ light-sheet = frame {
     padding-left: spacings.spacings.s3,
     padding-bottom: spacings.spacings.s3,
     padding-right: spacings.spacings.s3,
-    overrides: [insert(row-default, after = .nil), insert(row-hover, after = row-default), insert(row-edit-hover, after = row-hover), insert(row-remove-focus, after = row-edit-hover), insert(row-last, after = row-remove-focus), insert(row-last-hover, after = row-last)],
+    overrides: [
+      insert(row-default, after = .nil),
+      insert(row-hover, after = row-default),
+      insert(row-edit-hover, after = row-hover),
+      insert(row-remove-focus, after = row-edit-hover),
+      insert(row-last, after = row-remove-focus),
+      insert(row-last-hover, after = row-last)
+    ],
 
-    row-default = frame : table.table-row {
+    row-default = frame : list.list-row {
       width: 100%
     }
 
-    row-hover = frame : table.table-row-hover {
+    row-hover = frame : list.list-row-hover {
       width: 100%
     }
 
-    row-edit-hover = frame : table.table-row-hover {
+    row-edit-hover = frame : list.list-row-hover {
       width: 100%,
 
       actions {
@@ -88,7 +95,7 @@ light-sheet = frame {
       }
     }
 
-    row-remove-focus = frame : table.table-row-hover {
+    row-remove-focus = frame : list.list-row-hover {
       width: 100%,
 
       actions {
@@ -97,11 +104,11 @@ light-sheet = frame {
       }
     }
 
-    row-last = frame : table.table-row-last {
+    row-last = frame : list.list-row-last {
       width: 100%
     }
 
-    row-last-hover = frame : table.table-row-last-hover {
+    row-last-hover = frame : list.list-row-last-hover {
       width: 100%
     }
   }
@@ -118,10 +125,10 @@ dark-sheet = frame {
   overflow: .clip,
   children: [
     title,
-    head-table,
-    table-default,
+    head-list,
+    list-default,
     head-empty,
-    table-no-expenses,
+    list-no-expenses,
     head-rows,
     row-card
   ],
@@ -129,17 +136,17 @@ dark-sheet = frame {
   title = text : textstyles.heading-medium-emphasis {
     left: 40px,
     top: 32px,
-    contents: "Table, dark"
+    contents: "List, dark"
   }
 
-  head-table = text : textstyles.body-small {
+  head-list = text : textstyles.body-small {
     left: 40px,
     top: 84px,
     contents: "With expenses",
     fill[0].color: colors.Text.secondary
   }
 
-  table-default = frame : table.table {
+  list-default = frame : list.list {
     left: 40px,
     top: 112px
   }
@@ -151,7 +158,7 @@ dark-sheet = frame {
     fill[0].color: colors.Text.secondary
   }
 
-  table-no-expenses = frame : table.table-empty {
+  list-no-expenses = frame : list.list-empty {
     left: 40px,
     top: 540px
   }
@@ -170,17 +177,24 @@ dark-sheet = frame {
     padding-left: spacings.spacings.s3,
     padding-bottom: spacings.spacings.s3,
     padding-right: spacings.spacings.s3,
-    overrides: [insert(row-default, after = .nil), insert(row-hover, after = row-default), insert(row-edit-hover, after = row-hover), insert(row-remove-focus, after = row-edit-hover), insert(row-last, after = row-remove-focus), insert(row-last-hover, after = row-last)],
+    overrides: [
+      insert(row-default, after = .nil),
+      insert(row-hover, after = row-default),
+      insert(row-edit-hover, after = row-hover),
+      insert(row-remove-focus, after = row-edit-hover),
+      insert(row-last, after = row-remove-focus),
+      insert(row-last-hover, after = row-last)
+    ],
 
-    row-default = frame : table.table-row {
+    row-default = frame : list.list-row {
       width: 100%
     }
 
-    row-hover = frame : table.table-row-hover {
+    row-hover = frame : list.list-row-hover {
       width: 100%
     }
 
-    row-edit-hover = frame : table.table-row-hover {
+    row-edit-hover = frame : list.list-row-hover {
       width: 100%,
 
       actions {
@@ -189,7 +203,7 @@ dark-sheet = frame {
       }
     }
 
-    row-remove-focus = frame : table.table-row-hover {
+    row-remove-focus = frame : list.list-row-hover {
       width: 100%,
 
       actions {
@@ -198,11 +212,11 @@ dark-sheet = frame {
       }
     }
 
-    row-last = frame : table.table-row-last {
+    row-last = frame : list.list-row-last {
       width: 100%
     }
 
-    row-last-hover = frame : table.table-row-last-hover {
+    row-last-hover = frame : list.list-row-last-hover {
       width: 100%
     }
   }

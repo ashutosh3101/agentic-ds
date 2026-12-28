@@ -142,7 +142,7 @@ export const Variant = meta.story({
 /**
  * Which size to use.
  *
- * - **Small:** tight spaces, such as filters above a table.
+ * - **Small:** tight spaces, such as filters above a list.
  * - **Medium:** the default size. Always use it in forms. Leave `size` out to get it.
  */
 export const Size = meta.story({

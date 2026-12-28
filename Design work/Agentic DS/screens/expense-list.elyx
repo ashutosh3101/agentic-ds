@@ -2,7 +2,7 @@ import "tokens/colors.elyx" as colors
 import "tokens/spacings.elyx" as spacings
 import "resources/fonts/textstyles.elyx" as textstyles
 import "controls/button.elyx" as button
-import "controls/table.elyx" as table
+import "controls/list.elyx" as list
 
 @with-context(appearance)
 expense-list-light = frame {
@@ -45,7 +45,7 @@ expense-list-light = frame {
       }
     }
 
-    expenses = frame : table.table {
+    expenses = frame : list.list {
       width: 100%,
 
       header {
@@ -56,13 +56,13 @@ expense-list-light = frame {
 
       rows {
         overrides: [
-          insert(row-6, after = table.table.rows.row-4),
+          insert(row-6, after = list.list.rows.row-4),
           insert(row-7, after = row-6),
           insert(row-8, after = row-7)
         ]
       }
 
-      row-6 = frame : table.table-row {
+      row-6 = frame : list.list-row {
         width: 100%,
 
         details {
@@ -80,7 +80,7 @@ expense-list-light = frame {
         }
       }
 
-      row-7 = frame : table.table-row {
+      row-7 = frame : list.list-row {
         width: 100%,
 
         details {
@@ -98,7 +98,7 @@ expense-list-light = frame {
         }
       }
 
-      row-8 = frame : table.table-row {
+      row-8 = frame : list.list-row {
         width: 100%,
 
         details {
@@ -160,7 +160,7 @@ expense-list-dark = frame {
       }
     }
 
-    expenses = frame : table.table {
+    expenses = frame : list.list {
       width: 100%,
 
       header {
@@ -171,13 +171,13 @@ expense-list-dark = frame {
 
       rows {
         overrides: [
-          insert(row-6, after = table.table.rows.row-4),
+          insert(row-6, after = list.list.rows.row-4),
           insert(row-7, after = row-6),
           insert(row-8, after = row-7)
         ]
       }
 
-      row-6 = frame : table.table-row {
+      row-6 = frame : list.list-row {
         width: 100%,
 
         details {
@@ -195,7 +195,7 @@ expense-list-dark = frame {
         }
       }
 
-      row-7 = frame : table.table-row {
+      row-7 = frame : list.list-row {
         width: 100%,
 
         details {
@@ -213,7 +213,7 @@ expense-list-dark = frame {
         }
       }
 
-      row-8 = frame : table.table-row {
+      row-8 = frame : list.list-row {
         width: 100%,
 
         details {

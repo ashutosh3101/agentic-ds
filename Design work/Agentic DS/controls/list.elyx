@@ -8,19 +8,20 @@ import "controls/button.elyx" as button
 import "resources/assets/edit.svg" as edit-icon
 import "resources/assets/remove.svg" as remove-icon
 
-@variants(table-row-hover, table-row-last)
-export table-row = frame {
+@variants(list-row-hover, list-row-last)
+export list-row = frame {
   left: 600px,
   top: 0px,
   width: 516px,
   height: .auto,
   layout: {
-    stack: {
-      justify-content: .space-between,
-      item-gap: spacings.spacings.s4
-    }
+    stack: {justify-content: .space-between, item-gap: spacings.spacings.s4}
   },
-  border: {color: colors.Border.default, width: stroke.Stroke.border, sides: .bottom},
+  border: {
+    color: colors.Border.default,
+    width: stroke.Stroke.border,
+    sides: .bottom
+  },
   padding: [spacings.spacings.s3, spacings.spacings.s2],
   children: [details, amount, actions],
 
@@ -66,7 +67,7 @@ export table-row = frame {
   }
 }
 
-export table-row-hover = frame : table-row {
+export list-row-hover = frame : list-row {
   left: 600px,
   top: 100px,
   layout.stack.align-items: .center,
@@ -80,14 +81,14 @@ export table-row-hover = frame : table-row {
   }
 }
 
-@variants(table-row-last-hover)
-export table-row-last = frame : table-row {
+@variants(list-row-last-hover)
+export list-row-last = frame : list-row {
   left: 600px,
   top: 200px,
   border[0].visible: .false
 }
 
-export table-row-last-hover = frame : table-row-last {
+export list-row-last-hover = frame : list-row-last {
   left: 600px,
   top: 300px,
   layout.stack.align-items: .center,
@@ -101,15 +102,15 @@ export table-row-last-hover = frame : table-row-last {
   }
 }
 
-@variants(table-empty)
-export table = frame : card.card {
+@variants(list-empty)
+export list = frame : card.card {
   left: 0px,
   top: 0px,
-  layout.stack.item-gap: spacings.spacings.s1,
   padding-top: spacings.spacings.s3,
   padding-left: spacings.spacings.s3,
   padding-bottom: spacings.spacings.s3,
   padding-right: spacings.spacings.s3,
+  layout.stack.item-gap: spacings.spacings.s1,
   overrides: [insert(header, after = .nil), insert(rows, after = header)],
 
   header = frame {
@@ -138,16 +139,16 @@ export table = frame : card.card {
       category-filter = frame : select.select-small-filled {
         width: .auto,
 
-        label {
-          display: .none
-        }
-
         field {
           width: .auto,
 
           value {
             contents: "All categories"
           }
+        }
+
+        label {
+          display: .none
         }
 
         help {
@@ -158,16 +159,16 @@ export table = frame : card.card {
       period-filter = frame : select.select-small-filled {
         width: .auto,
 
-        label {
-          display: .none
-        }
-
         field {
           width: .auto,
 
           value {
             contents: "All time"
           }
+        }
+
+        label {
+          display: .none
         }
 
         help {
@@ -183,7 +184,7 @@ export table = frame : card.card {
     layout: {stack: {direction: .column}},
     children: [row-1, row-2, row-3, row-4, row-5],
 
-    row-1 = frame : table-row {
+    row-1 = frame : list-row {
       width: 100%,
 
       details {
@@ -201,7 +202,7 @@ export table = frame : card.card {
       }
     }
 
-    row-2 = frame : table-row {
+    row-2 = frame : list-row {
       width: 100%,
 
       details {
@@ -219,7 +220,7 @@ export table = frame : card.card {
       }
     }
 
-    row-3 = frame : table-row {
+    row-3 = frame : list-row {
       width: 100%,
 
       details {
@@ -237,7 +238,7 @@ export table = frame : card.card {
       }
     }
 
-    row-4 = frame : table-row {
+    row-4 = frame : list-row {
       width: 100%,
 
       details {
@@ -255,7 +256,7 @@ export table = frame : card.card {
       }
     }
 
-    row-5 = frame : table-row-last {
+    row-5 = frame : list-row-last {
       width: 100%,
 
       details {
@@ -275,10 +276,10 @@ export table = frame : card.card {
   }
 }
 
-export table-empty = frame : table {
+export list-empty = frame : list {
   left: 0px,
   top: 420px,
-  overrides: [remove(table.rows), insert(empty, after = table.header)],
+  overrides: [insert(empty, after = list.header), remove(list.rows)],
 
   header {
     filters {

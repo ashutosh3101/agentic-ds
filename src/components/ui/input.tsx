@@ -18,7 +18,7 @@ type InputProps = Omit<
   error?: string
   /** The currency symbol before the value. Only on the `amount` variant. */
   prefix?: string
-  /** Always `medium` in forms. `small` is for tight spaces, such as filters above a table. */
+  /** Always `medium` in forms. `small` is for tight spaces, such as filters above a list. */
   size?: "medium" | "small"
   /** An example or a question, shown while the field is empty. Never use it instead of `label`. */
   placeholder?: string

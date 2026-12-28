@@ -8,6 +8,7 @@ import { Card } from '../../src/components/ui/card'
 import { Dialog } from '../../src/components/ui/dialog'
 import { Input } from '../../src/components/ui/input'
 import { Select } from '../../src/components/ui/select'
+import { List } from '../../src/components/ui/list'
 
 type Has = (word: string) => boolean
 
@@ -19,6 +20,8 @@ type Entry = {
   layers: Record<string, string> | ((has: Has) => Record<string, string>)
   /** Layers that only make a space between two elements in the code: the one above and the one below. */
   spaces?: Record<string, [string, string]>
+  /** Elements that the design hides in this frame, such as the amount while the pointer is on a row. */
+  hidden?: (has: Has) => string[]
   /** What to click and then hover before comparing, such as opening a list. */
   steps?: (has: Has) => { click?: string; hover?: string }
   /** The element to hover, press and focus. */
@@ -131,6 +134,66 @@ export const components: Record<string, Entry> = {
           defaultValue={isOpened || has('filled') ? 'Food' : undefined}
           size={has('small') ? 'small' : 'medium'}
           disabled={has('disabled')}
+        />
+      )
+    },
+  },
+  list: {
+    layers: (has): Record<string, string> => {
+      const row = (selector: string) => ({
+        '': selector,
+        details: `${selector} [data-slot=list-details]`,
+        'details/name': `${selector} [data-slot=list-details] > :first-child`,
+        'details/category': `${selector} [data-slot=list-details] > :last-child`,
+        amount: `${selector} [data-slot=list-amount]`,
+        actions: `${selector} [data-slot=list-actions]`,
+        edit: `${selector} [aria-label^=Edit]`,
+        'edit/glyph': `${selector} [aria-label^=Edit] svg`,
+        remove: `${selector} [aria-label^=Remove]`,
+        'remove/glyph': `${selector} [aria-label^=Remove] svg`,
+      })
+      if (has('row')) return row(`[data-slot=list-row]:${has('last') ? 'last' : 'first'}-child`)
+
+      const filter = (name: string, nth: string) => ({
+        [name]: `[data-slot=select]:${nth}-child`,
+        [`${name}/field`]: `[data-slot=select]:${nth}-child [role=combobox]`,
+        [`${name}/field/value`]: `[data-slot=select]:${nth}-child [role=combobox] > span`,
+        [`${name}/field/chevron`]: `[data-slot=select]:${nth}-child [role=combobox] > svg`,
+      })
+      const rows = [1, 2, 3, 4, 5].flatMap((n) =>
+        Object.entries(row(`[data-slot=list-row]:nth-child(${n})`)).map(([layer, selector]) => [
+          layer ? `row-${n}/${layer}` : `row-${n}`,
+          selector,
+        ])
+      )
+      return {
+        '': '[data-slot=list]',
+        header: '[data-slot=list-header]',
+        title: 'h2',
+        filters: '[data-slot=list-filters]',
+        ...filter('category-filter', 'first'),
+        ...filter('period-filter', 'last'),
+        rows: '[data-slot=list-rows]',
+        ...Object.fromEntries(rows),
+        empty: '[data-slot=list-empty]',
+        message: '[data-slot=list-empty] > :first-child',
+        hint: '[data-slot=list-empty] > :last-child',
+      }
+    },
+    hidden: (has) => (has('empty') ? [] : [has('hover') ? 'li:hover [data-slot=list-amount]' : '[data-slot=list-actions]']),
+    target: '[data-slot=list-row]:first-child',
+    steps: (has) => (has('last') && has('hover') ? { hover: '[data-slot=list-row]:last-child' } : {}),
+    render: (has) => {
+      const filter = <Select label="Label" hideLabel size="small" options={['All']} defaultValue="All" className="w-fit" />
+      return (
+        <List
+          title="Title"
+          filters={!has('empty') && <>{filter}{filter}</>}
+          rows={has('empty') ? [] : ['1', '2', '3', '4', '5'].map((id) => ({ id, name: 'Name', category: 'Category', amount: '1' }))}
+          onEdit={() => {}}
+          onRemove={() => {}}
+          message="Message"
+          hint="Hint"
         />
       )
     },

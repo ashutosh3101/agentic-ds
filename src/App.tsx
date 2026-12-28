@@ -8,19 +8,12 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
+import { List } from '@/components/ui/list'
 
-const invoices = [
-  { id: 'INV-001', status: 'Paid', amount: '$250.00' },
-  { id: 'INV-002', status: 'Pending', amount: '$150.00' },
-  { id: 'INV-003', status: 'Overdue', amount: '$350.00' },
+const expenses = [
+  { id: '1', name: 'Burger', category: 'Food', amount: '₹ 900.00' },
+  { id: '2', name: 'Metro card', category: 'Travel', amount: '₹ 500.00' },
+  { id: '3', name: 'Electricity', category: 'Bills', amount: '₹ 2,340.00' },
 ]
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -105,25 +98,10 @@ export default function App() {
           </Dialog>
         </Section>
 
-        <Section title="Table">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Invoice</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {invoices.map((inv) => (
-                <TableRow key={inv.id}>
-                  <TableCell className="font-medium">{inv.id}</TableCell>
-                  <TableCell>{inv.status}</TableCell>
-                  <TableCell className="text-right">{inv.amount}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+        <Section title="List">
+          <div className="w-full bg-muted p-6">
+            <List title="Expenses" rows={expenses} message="No expenses yet" />
+          </div>
         </Section>
       </main>
     </div>

@@ -66,7 +66,7 @@ type ButtonProps = Omit<React.ComponentProps<"button">, "children" | "disabled">
    */
   variant?: "primary" | "secondary" | "danger" | "icon"
   /**
-   * `small` is for tight spaces such as table rows and toolbars. Don't mix sizes in one group.
+   * `small` is for tight spaces such as list rows and toolbars. Don't mix sizes in one group.
    * Does nothing on `icon`, which has one size.
    */
   size?: "medium" | "small"

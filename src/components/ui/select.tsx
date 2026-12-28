@@ -16,7 +16,7 @@ type SelectProps = {
   help?: string
   /** What is wrong and how to fix it. Turns the field red and replaces `help`. */
   error?: string
-  /** The size of the field and its list. */
+  /** Always `medium` in forms. `small` is for tight spaces, such as a time range on a card. The list matches. */
   size?: "medium" | "small"
   /** The option chosen at the start. To control the choice yourself, use `value` and `onValueChange`. */
   defaultValue?: string

@@ -124,7 +124,12 @@ export const Playground = meta.story({
 
 // One story per choice. The labels name the option, not a real field.
 
-/** The two sizes. The list has the same size as its field. Leave `size` out to get medium. */
+/**
+ * Which size to use. The list has the same size as its field.
+ *
+ * - **Small:** tight spaces, such as a one-off time range on a card.
+ * - **Medium:** the default size. Always use it in forms. Leave `size` out to get it.
+ */
 export const Size = meta.story({
   render: () => (
     <>

@@ -140,10 +140,10 @@ export const Variant = meta.story({
 });
 
 /**
- * Which size to use. Don't mix sizes in one form.
+ * Which size to use.
  *
  * - **Small:** tight spaces, such as filters above a table.
- * - **Medium:** the normal size, for forms, dialogs and everything else. Leave `size` out to get it.
+ * - **Medium:** the default size. Always use it in forms. Leave `size` out to get it.
  */
 export const Size = meta.story({
   render: () => (

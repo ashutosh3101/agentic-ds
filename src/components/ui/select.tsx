@@ -34,7 +34,7 @@ type SelectProps = {
 
 // @elyx Design work/Agentic DS/controls/select.elyx
 /**
- * Use Select in a form when the answer must be one option from a predefined list. For any other answer, use Input.
+ * Use Select in a form when the answer must be one option from a predefined list. To type text, use Input.
  *
  * The label, help text and list are built in, and so are the hover, focus, open and filled looks.
  */

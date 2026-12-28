@@ -1,6 +1,15 @@
 import type { ComponentProps } from 'react';
 
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import preview from '../../../.storybook/preview';
 
 const meta = preview.meta({
@@ -56,6 +65,46 @@ export const Layout = meta.story({
       <Card className="flex-row justify-between">
         <p>Row</p>
         <p>Second item</p>
+      </Card>
+    </>
+  ),
+  parameters: { controls: { disable: true } },
+});
+
+/**
+ * Real cards, in the same order as the layouts above.
+ *
+ * - **Profile:** a short form, in a column.
+ * - **Total spent:** a number and its filter, in a row.
+ */
+export const Examples = meta.story({
+  render: () => (
+    <>
+      <Card>
+        <h2 className="text-base font-semibold">Profile</h2>
+        <div className="flex w-full flex-col gap-1">
+          <label htmlFor="card-name" className="font-medium">
+            Name
+          </label>
+          <Input id="card-name" defaultValue="Asha Rao" />
+          <p className="text-xs text-muted-foreground">Shown on your reports</p>
+        </div>
+        <Button>Save changes</Button>
+      </Card>
+      <Card className="flex-row justify-between">
+        <div className="flex flex-col gap-1">
+          <p className="font-medium text-muted-foreground">Total spent</p>
+          <p className="text-4xl font-light">₹ 78,000.00</p>
+        </div>
+        <Select defaultValue="all">
+          <SelectTrigger size="sm" aria-label="Period">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All time</SelectItem>
+            <SelectItem value="month">This month</SelectItem>
+          </SelectContent>
+        </Select>
       </Card>
     </>
   ),

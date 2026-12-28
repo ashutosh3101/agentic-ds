@@ -23,17 +23,17 @@ function elyx(...args) {
 function readDesign(file, frame, theme) {
   const context = theme === 'dark' ? ['--context', 'appearance=dark'] : []
   const { rules } = elyx('css', file, '--ref', frame, '--format', 'json', ...context)
-  return rules.map(({ name, target, declarations }) => ({
+  return rules.map(({ target, declarations }) => ({
     // The path of layer names, such as `field/value`. Empty for the component itself.
-    layer: name === frame ? '' : target.overridePath.split('/').slice(1).map((part) => part.split('.').at(-1)).join('/') || name,
+    layer: [...target.sourceRef.split('.').slice(1), ...target.overridePath.split('/').slice(1).map((part) => part.split('.').at(-1))].join('/'),
     isText: declarations.some(({ property }) => property === 'font-size'),
     css: declarations.map(({ property, value }) => `${property}: ${value}`).join('; '),
   }))
 }
 
-/** The frame's height in the design. Card's depends on its content, so it is left out. */
-function readHeight(file, frame, name) {
-  if (name === 'card') return 0
+/** The frame's height in the design. Card's depends on its content and the overlay fills the screen, so they are left out. */
+function readHeight(file, frame) {
+  if (['card', 'dialog-overlay'].includes(frame)) return 0
   const find = (value) => {
     if (!value || typeof value !== 'object') return undefined
     if (value.localBounds) return value.localBounds.height
@@ -70,7 +70,7 @@ try {
     if (!frames.length) throw new Error(`No components found in ${file}`)
 
     for (const frame of frames) {
-      const height = readHeight(file, frame, name)
+      const height = readHeight(file, frame)
       for (const theme of ['light', 'dark']) {
         const rules = readDesign(file, frame, theme)
         const { target, click, hover } = await page.evaluate(([name, frame, dark]) => window.checkDesign.show(name, frame, dark), [name, frame, theme === 'dark'])

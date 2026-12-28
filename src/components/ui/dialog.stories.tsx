@@ -1,115 +1,97 @@
+import type { ComponentProps } from 'react';
+import { expect, screen, waitFor, within } from 'storybook/test';
+
+import { Button } from '@/components/ui/button';
+import { Dialog } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import preview from '../../../.storybook/preview';
-import { Button } from './button';
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from './dialog';
-import { Input } from './input';
 
 const meta = preview.meta({
   title: 'Components/Dialog',
   component: Dialog,
-  parameters: { layout: 'centered' },
   tags: ['autodocs'],
-  render: (args) => (
-    <Dialog {...args}>
-      <DialogTrigger asChild>
-        <Button variant="secondary">Open dialog</Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Are you sure?</DialogTitle>
-          <DialogDescription>This is an example dialog. Nothing will happen.</DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button variant="secondary">Cancel</Button>
-          </DialogClose>
-          <DialogClose asChild>
-            <Button>Confirm</Button>
-          </DialogClose>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  ),
+  parameters: {
+    layout: 'centered',
+    playground: true,
+  },
 });
 
-export const Default = meta.story({});
+/** The dialog at the top of the Docs page, for trying the controls. Not in the sidebar, and hidden from agents. */
+export const Playground = meta.story({
+  tags: ['!dev', '!manifest'],
+  args: {
+    trigger: <Button>Open dialog</Button>,
+    title: 'Title',
+    children: 'Anything can go in here',
+    cancel: 'Cancel',
+    save: 'Save',
+  },
+  argTypes: {
+    trigger: { control: false },
+    children: { control: 'text' },
+    onSave: { control: false },
+    open: { control: false },
+    onOpenChange: { control: false },
+  },
+  parameters: {
+    docs: {
+      source: {
+        type: 'auto', // `transform` is ignored with the project's `dynamic`
+        transform: (_code: string, { args }: { args: ComponentProps<typeof Dialog> }) => {
+          const lines = [
+            'trigger={<Button>Open dialog</Button>}',
+            `title=${JSON.stringify(args.title)}`,
+            args.cancel !== 'Cancel' && `cancel=${JSON.stringify(args.cancel)}`,
+            args.save !== 'Save' && `save=${JSON.stringify(args.save)}`,
+          ];
+          return `<Dialog\n  ${lines.filter(Boolean).join('\n  ')}\n>\n  ${args.children}\n</Dialog>`;
+        },
+      },
+    },
+  },
+  // Every way to close it, and that focus goes back to the button that opened it.
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole('button', { name: 'Open dialog' });
+    const closed = () => waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
-export const Open = meta.story({ args: { defaultOpen: true } });
+    for (const name of ['Close', 'Cancel', 'Save']) {
+      await userEvent.click(trigger);
+      const dialog = await screen.findByRole('dialog', { name: 'Title' });
+      await userEvent.click(within(dialog).getByRole('button', { name }));
+      await closed();
+    }
 
-export const Destructive = meta.story({
-  render: (args) => (
-    <Dialog {...args}>
-      <DialogTrigger asChild>
-        <Button variant="danger">Delete project</Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Delete project?</DialogTitle>
-          <DialogDescription>
-            This permanently deletes the project and all its files.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button variant="secondary">Cancel</Button>
-          </DialogClose>
-          <DialogClose asChild>
-            <Button variant="danger">Delete</Button>
-          </DialogClose>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  ),
+    trigger.focus();
+    await userEvent.keyboard('{Enter}');
+    await screen.findByRole('dialog');
+    await userEvent.keyboard('{Escape}');
+    await closed();
+    await waitFor(() => expect(trigger).toHaveFocus());
+    trigger.blur();
+  },
 });
 
-export const WithForm = meta.story({
-  render: (args) => (
-    <Dialog {...args}>
-      <DialogTrigger asChild>
-        <Button>Edit profile</Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Edit profile</DialogTitle>
-          <DialogDescription>Update your name and email.</DialogDescription>
-        </DialogHeader>
-        <div className="grid gap-3">
-          <Input label="Name" defaultValue="Ashutosh" />
-          <Input label="Email" placeholder="you@example.com" />
-        </div>
-        <DialogFooter showCloseButton>
-          <Button>Save changes</Button>
-        </DialogFooter>
-      </DialogContent>
+/** A short form. It opens with the first field ready for typing, and Enter in a field saves. */
+export const AddExpense = meta.story({
+  name: 'Add expense',
+  render: () => (
+    <Dialog trigger={<Button>Add expense</Button>} title="Add expense">
+      <Input variant="amount" label="Amount" help="Include tax and tips" defaultValue="1,250.00" />
+      <Select label="Category" options={['Food', 'Travel', 'Bills', 'Shopping']} defaultValue="Food" />
+      <Input label="Date" defaultValue="26 Dec 2026" />
+      <Input label="Note" placeholder="What was it for?" />
     </Dialog>
   ),
-});
-
-export const NoCloseButton = meta.story({
-  render: (args) => (
-    <Dialog {...args}>
-      <DialogTrigger asChild>
-        <Button variant="secondary">Open</Button>
-      </DialogTrigger>
-      <DialogContent showCloseButton={false}>
-        <DialogHeader>
-          <DialogTitle>Read this first</DialogTitle>
-          <DialogDescription>You must pick an option to continue.</DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button>Got it</Button>
-          </DialogClose>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  ),
+  parameters: {
+    controls: { disable: true },
+    // In a frame of its own on the Docs page, so it can be shown open.
+    docs: { story: { inline: false, height: '640px' } },
+  },
+  play: async ({ canvas }) => {
+    // Not `userEvent`: it focuses the button, which makes the Docs page jump down to this story.
+    canvas.getByRole('button', { name: 'Add expense' }).click();
+    const dialog = await screen.findByRole('dialog', { name: 'Add expense' });
+    await waitFor(() => expect(within(dialog).getByRole('textbox', { name: 'Amount' })).toHaveFocus());
+  },
 });

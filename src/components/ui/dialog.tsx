@@ -1,167 +1,111 @@
-"use client"
-
 import * as React from "react"
-import { cn } from "cn"
+import { XIcon } from "lucide-react"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
-import { XIcon } from "lucide-react"
+import { Card } from "@/components/ui/card"
 
+type DialogProps = {
+  /** The button that opens the dialog. Leave it out when you open it yourself with `open`. */
+  trigger?: React.ReactElement
+  /** Names the dialog, at the top. */
+  title: string
+  /** What goes between the title and the buttons, such as fields. Items stack from top to bottom. */
+  children?: React.ReactNode
+  /** The text on the button that closes the dialog without saving. */
+  cancel?: string
+  /** The text on the main button. */
+  save?: string
+  /** Called when the main button is pressed. The dialog then closes, unless this returns `false`, such as when a field has an error. */
+  onSave?: () => boolean | void
+  /** Whether the dialog is open, when you control it yourself. */
+  open?: boolean
+  /** Called when the dialog opens or closes. */
+  onOpenChange?: (open: boolean) => void
+}
+
+// Starts in the first field, so people can type right away. Without fields, Radix picks the close button.
+function focusFirstField(event: Event) {
+  const field = (event.currentTarget as HTMLElement).querySelector<HTMLElement>(
+    ":is(input, textarea, [role=combobox]):not(:disabled)"
+  )
+  if (!field) return
+  event.preventDefault()
+  field.focus({ preventScroll: true })
+}
+
+// @elyx Design work/Agentic DS/controls/dialog.elyx
+/**
+ * A card that opens on top of the page, with its title, close icon, Cancel and main button built in.
+ * The close icon, Cancel, Escape and a click outside all close it without saving.
+ */
 function Dialog({
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
-}
-
-function DialogTrigger({
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Trigger>) {
-  return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />
-}
-
-function DialogPortal({
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Portal>) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
-}
-
-function DialogClose({
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Close>) {
-  return <DialogPrimitive.Close data-slot="dialog-close" {...props} />
-}
-
-function DialogOverlay({
-  className,
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
-  return (
-    <DialogPrimitive.Overlay
-      data-slot="dialog-overlay"
-      className={cn(
-        "fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-function DialogContent({
-  className,
+  trigger,
+  title,
   children,
-  showCloseButton = true,
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content> & {
-  showCloseButton?: boolean
-}) {
+  cancel = "Cancel",
+  save = "Save",
+  onSave,
+  open,
+  onOpenChange,
+}: DialogProps) {
+  const [openInside, setOpenInside] = React.useState(false)
+
+  function changeOpen(next: boolean) {
+    setOpenInside(next)
+    onOpenChange?.(next)
+  }
+
+  function submit(event: React.FormEvent) {
+    event.preventDefault()
+    event.stopPropagation() // The page behind may have its own form.
+    if (onSave?.() !== false) changeOpen(false)
+  }
+
   return (
-    <DialogPortal>
-      <DialogOverlay />
-      <DialogPrimitive.Content
-        data-slot="dialog-content"
-        className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
-          className
-        )}
-        {...props}
-      >
-        {children}
-        {showCloseButton && (
-          <DialogPrimitive.Close data-slot="dialog-close" asChild>
-            <Button
-              variant="icon"
-              className="absolute top-2 right-2"
+    <DialogPrimitive.Root open={open ?? openInside} onOpenChange={changeOpen}>
+      {trigger && <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger>}
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay
+          data-slot="dialog-overlay"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-(--background-overlay)"
+        >
+          <DialogPrimitive.Content asChild aria-describedby={undefined} onOpenAutoFocus={focusFirstField}>
+            {/* On a small screen it gets narrower, and scrolls when it is too tall. The `!` is needed because Radix turns outlines off. */}
+            <Card
+              data-slot="dialog"
+              className="max-h-[calc(100%-2rem)] w-120 max-w-[calc(100%-2rem)] gap-6 overflow-y-auto outline-1! -outline-offset-1 outline-(--border-default)! outline-solid!"
             >
-              <XIcon
-              />
-              <span className="sr-only">Close</span>
-            </Button>
-          </DialogPrimitive.Close>
-        )}
-      </DialogPrimitive.Content>
-    </DialogPortal>
+              {/* A form, so Enter in a field saves. `contents` keeps it out of the layout. */}
+              <form className="contents" noValidate onSubmit={submit}>
+                <div data-slot="dialog-header" className="flex w-full items-center justify-between gap-4">
+                  <DialogPrimitive.Title className="min-w-0 text-xl font-semibold text-(--text-primary)">
+                    {title}
+                  </DialogPrimitive.Title>
+                  <DialogPrimitive.Close asChild>
+                    <Button type="button" variant="icon" aria-label="Close">
+                      <XIcon />
+                    </Button>
+                  </DialogPrimitive.Close>
+                </div>
+                <div data-slot="dialog-content" className="flex w-full flex-col items-start gap-4">
+                  {children}
+                </div>
+                <div data-slot="dialog-footer" className="flex w-full items-center justify-end gap-2">
+                  <DialogPrimitive.Close asChild>
+                    <Button type="button" variant="secondary">
+                      {cancel}
+                    </Button>
+                  </DialogPrimitive.Close>
+                  <Button type="submit">{save}</Button>
+                </div>
+              </form>
+            </Card>
+          </DialogPrimitive.Content>
+        </DialogPrimitive.Overlay>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   )
 }
 
-function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="dialog-header"
-      className={cn("flex flex-col gap-2", className)}
-      {...props}
-    />
-  )
-}
-
-function DialogFooter({
-  className,
-  showCloseButton = false,
-  children,
-  ...props
-}: React.ComponentProps<"div"> & {
-  showCloseButton?: boolean
-}) {
-  return (
-    <div
-      data-slot="dialog-footer"
-      className={cn(
-        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end",
-        className
-      )}
-      {...props}
-    >
-      {children}
-      {showCloseButton && (
-        <DialogPrimitive.Close asChild>
-          <Button variant="secondary">Close</Button>
-        </DialogPrimitive.Close>
-      )}
-    </div>
-  )
-}
-
-function DialogTitle({
-  className,
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Title>) {
-  return (
-    <DialogPrimitive.Title
-      data-slot="dialog-title"
-      className={cn(
-        "font-heading text-base leading-none font-medium",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-function DialogDescription({
-  className,
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Description>) {
-  return (
-    <DialogPrimitive.Description
-      data-slot="dialog-description"
-      className={cn(
-        "text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-export {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogOverlay,
-  DialogPortal,
-  DialogTitle,
-  DialogTrigger,
-}
+export { Dialog }

@@ -5,16 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { Dialog } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import {
@@ -108,26 +99,9 @@ export default function App() {
         </Section>
 
         <Section title="Dialog">
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button variant="secondary">Open dialog</Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Are you sure?</DialogTitle>
-                <DialogDescription>
-                  This is an example dialog. Nothing will happen.
-                </DialogDescription>
-              </DialogHeader>
-              <DialogFooter>
-                <DialogClose asChild>
-                  <Button variant="secondary">Cancel</Button>
-                </DialogClose>
-                <DialogClose asChild>
-                  <Button>Confirm</Button>
-                </DialogClose>
-              </DialogFooter>
-            </DialogContent>
+          <Dialog trigger={<Button variant="secondary">Open dialog</Button>} title="Add expense">
+            <Input variant="amount" label="Amount" placeholder="0.00" />
+            <Input label="Note" placeholder="What was it for?" />
           </Dialog>
         </Section>
 

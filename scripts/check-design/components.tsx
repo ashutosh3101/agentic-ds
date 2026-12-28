@@ -5,6 +5,7 @@ import type { ComponentProps, ReactNode } from 'react'
 
 import { Button } from '../../src/components/ui/button'
 import { Card } from '../../src/components/ui/card'
+import { Dialog } from '../../src/components/ui/dialog'
 import { Input } from '../../src/components/ui/input'
 import { Select } from '../../src/components/ui/select'
 
@@ -43,6 +44,24 @@ export const components: Record<string, Entry> = {
     layers: { '': '[data-slot=card]' },
     target: '[data-slot=card]',
     render: () => <Card>Content</Card>,
+  },
+  dialog: {
+    layers: (has): Record<string, string> => ({
+      '': has('overlay') ? '[data-slot=dialog-overlay]' : '[data-slot=dialog]',
+      header: '[data-slot=dialog-header]',
+      title: 'h2',
+      close: '[data-slot=dialog-header] button',
+      glyph: '[data-slot=dialog-header] svg',
+      content: '[data-slot=dialog-content]',
+      footer: '[data-slot=dialog-footer]',
+      cancel: '[data-slot=dialog-footer] button:first-child',
+      'cancel/label': '[data-slot=dialog-footer] button:first-child',
+      save: '[data-slot=dialog-footer] button:last-child',
+      'save/label': '[data-slot=dialog-footer] button:last-child',
+    }),
+    target: '[data-slot=button]',
+    steps: () => ({ click: '#code [data-slot=button]' }),
+    render: () => <Dialog trigger={<Button>Open</Button>} title="Title" />,
   },
   input: {
     layers: {

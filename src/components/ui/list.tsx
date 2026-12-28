@@ -35,8 +35,9 @@ type ListProps = {
 
 // @elyx Design work/Agentic DS/controls/list.elyx
 /**
- * A list of items with an amount each, such as expenses. It sits on its own card, so don't put it
- * inside a Card, and place it on the subtle page color, `bg-muted`.
+ * Use List to show items of the same type on a page, such as expenses.
+ *
+ * It sits on its own card, so don't put it inside a Card, and place it on the subtle page color, `bg-muted`.
  *
  * The title, lines between rows and empty look are built in. Pointing at a row, or tabbing to it,
  * swaps its amount for the edit and remove icons. On touch screens both always show.

@@ -179,3 +179,27 @@ export const State = meta.story({
     await expect(canvas.getByRole('textbox', { name: 'Disabled' })).toBeDisabled();
   },
 });
+
+/**
+ * A short hint below the field, set with `help`. Works on text and amount, in both sizes.
+ *
+ * - **Use it** when the label leaves a question open, such as where the text will show or what to
+ *   include in an amount.
+ * - **Leave it out** when the label is enough. Don't repeat the label or the placeholder.
+ * - An error takes its place until the problem is fixed.
+ */
+export const HelpText = meta.story({
+  name: 'Help text',
+  render: () => (
+    <>
+      <Input label="Note" help="Shows in your expense list" placeholder="What was it for?" />
+      <Input variant="amount" label="Amount" help="Include tax and tips" placeholder="0.00" />
+    </>
+  ),
+  parameters: { controls: { disable: true } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('textbox', { name: 'Note' })).toHaveAccessibleDescription(
+      'Shows in your expense list',
+    );
+  },
+});

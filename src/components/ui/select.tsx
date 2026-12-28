@@ -6,7 +6,7 @@ import { Select as SelectPrimitive } from "radix-ui"
 type SelectProps = {
   /** Names the field, above it. Always needed, also when `hideLabel` hides it. */
   label: string
-  /** Hides the label, such as for a filter above a table. Screen readers still read it. */
+  /** Hides the label. Only when the field is never empty and its value makes clear what it is for. Screen readers still read it. */
   hideLabel?: boolean
   /** The choices in the list, in order. Each one is both the text shown and the value. */
   options: string[]
@@ -34,8 +34,9 @@ type SelectProps = {
 
 // @elyx Design work/Agentic DS/controls/select.elyx
 /**
- * A field for picking one option from a list, with its label, help text and list built in.
- * To type text, use Input. Hover, focus, open and filled looks are built in too.
+ * Use Select in a form when the answer must be one option from a predefined list. For any other answer, use Input.
+ *
+ * The label, help text and list are built in, and so are the hover, focus, open and filled looks.
  */
 function Select({
   label,

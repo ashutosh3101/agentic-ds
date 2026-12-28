@@ -167,7 +167,14 @@ export const HelpText = meta.story({
   parameters: { controls: { disable: true } },
 });
 
-/** A field without a visible label, such as a filter above a table. `w-fit` makes it as wide as its text. */
+/**
+ * Hide the label only when both are true:
+ *
+ * - **It is never empty:** the field always has a value, so set `defaultValue`.
+ * - **The value explains itself:** "All time" or "This month" on a card with an amount is clearly a time range.
+ *
+ * Still set `label`, because screen readers read it. `w-fit` makes the field as wide as its text.
+ */
 export const HiddenLabel = meta.story({
   name: 'Hidden label',
   render: () => (

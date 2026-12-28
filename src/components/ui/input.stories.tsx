@@ -4,7 +4,7 @@ import { expect } from 'storybook/test';
 import { Input } from '@/components/ui/input';
 import preview from '../../../.storybook/preview';
 
-const meta = preview.meta({
+const meta = preview.type<{ args: { showHelp?: boolean; showError?: boolean } }>().meta({
   title: 'Components/Input',
   component: Input,
   tags: ['autodocs'],
@@ -21,54 +21,86 @@ const meta = preview.meta({
   },
 });
 
-/** The code to copy for the field in the Playground, leaving out what is empty or already the default. */
-function playgroundCode(args: ComponentProps<typeof Input>) {
-  const text = (['label', 'help', 'error', 'prefix', 'placeholder', 'defaultValue'] as const).map(
-    (name) => {
-      const value = args[name];
-      if (!value) return '';
-      return value.includes('"') ? `${name}={${JSON.stringify(value)}}` : `${name}="${value}"`;
-    },
-  );
-  const props = [
-    ...text,
-    args.size === 'small' && 'size="small"',
-    args.type !== 'text' && `type="${args.type}"`,
-    args.disabled && 'disabled',
-  ].filter(Boolean);
+type InputProps = ComponentProps<typeof Input>;
 
-  return `<Input\n  ${props.join('\n  ')}\n/>`;
+/** The Playground's controls: Input's props, plus switches for the optional texts. */
+type PlaygroundArgs = InputProps & { showHelp?: boolean; showError?: boolean };
+
+/** Turns the controls into Input's real props, leaving out the texts that are switched off. */
+function toProps({ showHelp, showError, help, error, prefix, ...props }: PlaygroundArgs): InputProps {
+  return {
+    ...props,
+    ...(showHelp && { help }),
+    ...(showError && { error }),
+    ...(props.variant === 'amount' && { prefix }),
+  };
+}
+
+/** The code to copy for the field in the Playground, leaving out what is already the default. */
+function playgroundCode(args: PlaygroundArgs) {
+  const defaults: InputProps = { label: '', variant: 'text', prefix: '₹', size: 'medium', defaultValue: '', placeholder: '' };
+  const props = toProps(args);
+  const names = ['variant', 'label', 'help', 'error', 'prefix', 'size', 'placeholder', 'defaultValue'] as const;
+  const lines = names
+    .filter((name) => props[name] !== undefined && props[name] !== defaults[name])
+    .map((name) => {
+      const value = String(props[name]);
+      return value.includes('"') ? `${name}={${JSON.stringify(value)}}` : `${name}="${value}"`;
+    });
+  if (props.disabled) lines.push('disabled');
+
+  return `<Input\n  ${lines.join('\n  ')}\n/>`;
 }
 
 /** The field at the top of the Docs page, for trying the controls. Not in the sidebar, and hidden from agents. */
 export const Playground = meta.story({
   tags: ['!dev', '!manifest'],
   args: {
-    label: 'Note',
-    help: 'Shows in your expense list',
-    error: '',
-    prefix: '',
+    variant: 'text',
+    label: 'Label',
+    showHelp: true,
+    help: 'Help text',
+    showError: false,
+    error: 'Error message',
+    prefix: '₹',
     size: 'medium',
-    placeholder: 'What was it for?',
+    placeholder: 'Placeholder',
     defaultValue: '',
-    type: 'text',
     disabled: false,
   },
-  argTypes: { className: { control: false } },
-  // A field only reads `defaultValue` when it first appears, so a new one is made when it changes.
-  decorators: [(Story, { args }) => <Story key={args.defaultValue} />],
+  argTypes: {
+    // Groups keep each switch right above its text.
+    showHelp: {
+      name: 'help on/off',
+      description: 'Shows or hides the help text.',
+      control: 'boolean',
+      table: { category: 'Help' },
+    },
+    help: { if: { arg: 'showHelp' }, table: { category: 'Help' } },
+    showError: {
+      name: 'error on/off',
+      description: 'Shows or hides the error. It turns the field red and replaces the help text.',
+      control: 'boolean',
+      table: { category: 'Error' },
+    },
+    error: { if: { arg: 'showError' }, table: { category: 'Error' } },
+    prefix: { if: { arg: 'variant', eq: 'amount' } },
+    className: { control: false },
+  },
+  // A field only reads `defaultValue` when it first appears, so `key` makes a new one when it changes.
+  render: (args) => <Input key={args.defaultValue} {...toProps(args)} />,
   parameters: {
     docs: {
       source: {
         type: 'auto', // `transform` is ignored with the project's `dynamic`
-        transform: (_code: string, { args }: { args: ComponentProps<typeof Input> }) => playgroundCode(args),
+        transform: (_code: string, { args }: { args: PlaygroundArgs }) => playgroundCode(args),
       },
     },
   },
   play: async ({ canvas, userEvent }) => {
-    const input = canvas.getByRole('textbox', { name: 'Note' });
+    const input = canvas.getByRole('textbox', { name: 'Label' });
 
-    await expect(input).toHaveAccessibleDescription('Shows in your expense list');
+    await expect(input).toHaveAccessibleDescription('Help text');
     await userEvent.tab();
     await expect(input).toHaveFocus();
     await userEvent.keyboard('Team lunch');
@@ -86,14 +118,14 @@ export const Playground = meta.story({
  * names what to type, such as "Note".
  *
  * - **Text:** the normal field, for names, notes and other text.
- * - **Amount:** for money. Set `prefix` to the currency symbol, so people type only the number, and
- *   add `inputMode="decimal"` for the number keypad on phones.
+ * - **Amount:** for money. It shows "₹" before the value, so people type only the number. For
+ *   another currency, set `prefix`.
  */
 export const Variant = meta.story({
   render: () => (
     <>
-      <Input label="Text" placeholder="What was it for?" />
-      <Input label="Amount" prefix="₹" placeholder="0.00" inputMode="decimal" />
+      <Input variant="text" label="Text" placeholder="What was it for?" />
+      <Input variant="amount" label="Amount" placeholder="0.00" />
     </>
   ),
   parameters: { controls: { disable: true } },

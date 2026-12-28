@@ -5,6 +5,8 @@ type InputProps = Omit<
   React.ComponentProps<"input">,
   "size" | "prefix" | "type" | "placeholder" | "defaultValue" | "disabled" | "className"
 > & {
+  /** What the field is for. `text` is for names, notes and other text. `amount` is for money. */
+  variant?: "text" | "amount"
   /** Names the field, above it. Always needed. Keep it to a word or two, such as "Amount". */
   label: string
   /** A short hint below the field. Leave it out when the label is enough. */
@@ -14,7 +16,7 @@ type InputProps = Omit<
    * replaces `help`. Leave it out when nothing is wrong.
    */
   error?: string
-  /** A symbol before the value, such as "₹" for an amount. */
+  /** The currency symbol before the value. Only on the `amount` variant. */
   prefix?: string
   /** `small` is for tight spaces such as filters and toolbars. Don't mix sizes in one form. */
   size?: "medium" | "small"
@@ -22,8 +24,6 @@ type InputProps = Omit<
   placeholder?: string
   /** The text the field starts with. To control the text yourself, use `value` and `onChange`. */
   defaultValue?: string
-  /** `email` and `password` get the right keyboard and autofill, and `password` hides the text. */
-  type?: "text" | "email" | "password"
   /** The field can't be filled in yet. Make it clear nearby why. */
   disabled?: boolean
   /** For the width only. The field fills its container unless you set one, such as `max-w-xs`. */
@@ -36,12 +36,12 @@ type InputProps = Omit<
  * yourself. To pick from a list, use Select. Hover, focus and filled looks are built in too.
  */
 function Input({
+  variant = "text",
   label,
   help,
   error,
-  prefix,
+  prefix = "₹",
   size = "medium",
-  type = "text",
   id,
   className,
   ...props
@@ -51,10 +51,12 @@ function Input({
   const messageId = `${inputId}-message`
   const message = error || help
   const small = size === "small"
+  const amount = variant === "amount"
 
   return (
     <div
       data-slot="input"
+      data-variant={variant}
       data-size={size}
       className={cn("flex w-full min-w-0 flex-col gap-1", className)}
     >
@@ -78,11 +80,13 @@ function Input({
             : "px-[calc(--spacing(3)-1px)] py-[calc(--spacing(2)-1px)] text-sm"
         )}
       >
-        {prefix && <span className="shrink-0 select-none">{prefix}</span>}
+        {amount && prefix && <span className="shrink-0 select-none">{prefix}</span>}
         <input
+          // The number keypad on phones.
+          inputMode={amount ? "decimal" : undefined}
           {...props}
           id={inputId}
-          type={type}
+          type="text"
           aria-invalid={error ? true : props["aria-invalid"]}
           aria-describedby={cn(message && messageId, props["aria-describedby"]) || undefined}
           className="w-full min-w-0 bg-transparent text-(--text-primary) outline-none placeholder:text-(--text-secondary) placeholder:opacity-100 disabled:cursor-not-allowed disabled:text-(--text-disabled) disabled:placeholder:text-(--text-disabled)"

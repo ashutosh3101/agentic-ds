@@ -82,7 +82,7 @@ export default function App() {
         </Section>
 
         <Section title="Input">
-          <Input label="Email" className="max-w-xs" placeholder="you@example.com" type="email" />
+          <Input label="Email" className="max-w-xs" placeholder="you@example.com" />
         </Section>
 
         <Section title="Select">

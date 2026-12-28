@@ -83,7 +83,7 @@ export const WithForm = meta.story({
         </DialogHeader>
         <div className="grid gap-3">
           <Input label="Name" defaultValue="Ashutosh" />
-          <Input label="Email" type="email" placeholder="you@example.com" />
+          <Input label="Email" placeholder="you@example.com" />
         </div>
         <DialogFooter showCloseButton>
           <Button>Save changes</Button>

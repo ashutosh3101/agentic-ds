@@ -26,6 +26,7 @@ export const Playground = meta.story({
     children: 'Anything can go in here',
     cancel: 'Cancel',
     save: 'Save',
+    danger: false,
   },
   argTypes: {
     trigger: { control: false },
@@ -44,6 +45,7 @@ export const Playground = meta.story({
             `title=${JSON.stringify(args.title)}`,
             args.cancel !== 'Cancel' && `cancel=${JSON.stringify(args.cancel)}`,
             args.save !== 'Save' && `save=${JSON.stringify(args.save)}`,
+            args.danger && 'danger',
           ];
           return `<Dialog\n  ${lines.filter(Boolean).join('\n  ')}\n>\n  ${args.children}\n</Dialog>`;
         },
@@ -72,9 +74,11 @@ export const Playground = meta.story({
   },
 });
 
+// Examples of the one Dialog, not kinds of their own. The component is the same in both.
+
 /** A short form. It opens with the first field ready for typing, and Enter in a field saves. */
 export const AddExpense = meta.story({
-  name: 'Add expense',
+  name: 'Example: Add expense',
   render: () => (
     <Dialog trigger={<Button>Add expense</Button>} title="Add expense">
       <Input variant="amount" label="Amount" help="Include tax and tips" defaultValue="1,250.00" />
@@ -93,5 +97,25 @@ export const AddExpense = meta.story({
     canvas.getByRole('button', { name: 'Add expense' }).click();
     const dialog = await screen.findByRole('dialog', { name: 'Add expense' });
     await waitFor(() => expect(within(dialog).getByRole('textbox', { name: 'Amount' })).toHaveFocus());
+  },
+});
+
+/** Asks before deleting. `danger` makes the main button red, and the title and button both say what happens. */
+export const DeleteExpense = meta.story({
+  name: 'Example: Delete expense',
+  render: () => (
+    <Dialog trigger={<Button variant="danger">Delete</Button>} title="Delete expense?" save="Delete" danger>
+      <p>This removes “Burger” from your expenses. You can’t undo it.</p>
+    </Dialog>
+  ),
+  parameters: {
+    controls: { disable: true },
+    docs: { story: { inline: false, height: '360px' } },
+  },
+  play: async ({ canvas }) => {
+    canvas.getByRole('button', { name: 'Delete' }).click();
+    const dialog = await screen.findByRole('dialog', { name: 'Delete expense?' });
+    // Never starts on Delete, so Enter can't delete by accident.
+    await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Close' })).toHaveFocus());
   },
 });

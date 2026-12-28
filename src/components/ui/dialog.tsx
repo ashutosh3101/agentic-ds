@@ -16,6 +16,8 @@ type DialogProps = {
   cancel?: string
   /** The text on the main button. */
   save?: string
+  /** Makes the main button red, for actions that can't be undone, such as deleting. Say what it does in `save`. */
+  danger?: boolean
   /** Called when the main button is pressed. The dialog then closes, unless this returns `false`, such as when a field has an error. */
   onSave?: () => boolean | void
   /** Whether the dialog is open, when you control it yourself. */
@@ -45,6 +47,7 @@ function Dialog({
   children,
   cancel = "Cancel",
   save = "Save",
+  danger = false,
   onSave,
   open,
   onOpenChange,
@@ -97,7 +100,9 @@ function Dialog({
                       {cancel}
                     </Button>
                   </DialogPrimitive.Close>
-                  <Button type="submit">{save}</Button>
+                  <Button type="submit" variant={danger ? "danger" : "primary"}>
+                    {save}
+                  </Button>
                 </div>
               </form>
             </Card>

@@ -5,6 +5,7 @@ import "controls/button.elyx" as button
 import "tokens/stroke.elyx" as stroke
 import "controls/card.elyx" as card
 
+@variants(dialog-danger)
 export dialog = frame : card.card {
   left: 0px,
   top: 0px,
@@ -67,6 +68,21 @@ export dialog = frame : card.card {
       }
     }
   }
+}
+
+// For actions that can't be undone, such as deleting. Only the main button changes.
+export dialog-danger = frame : dialog {
+  left: 0px,
+  top: 240px,
+
+  footer {
+    overrides: [
+      insert(save, after = dialog.footer.cancel),
+      remove(dialog.footer.save)
+    ]
+  }
+
+  save = frame : button.button-danger {}
 }
 
 export dialog-overlay = frame {

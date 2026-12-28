@@ -61,7 +61,7 @@ export const components: Record<string, Entry> = {
     }),
     target: '[data-slot=button]',
     steps: () => ({ click: '#code [data-slot=button]' }),
-    render: () => <Dialog trigger={<Button>Open</Button>} title="Title" />,
+    render: (has) => <Dialog trigger={<Button>Open</Button>} title="Title" danger={has('danger')} />,
   },
   input: {
     layers: {

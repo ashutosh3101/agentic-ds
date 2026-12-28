@@ -20,6 +20,6 @@ For every change to how the UI looks (you create, change, or delete a component,
    npx storybook tools test run [files...]   # every story, or these story files
    npx storybook tools test run --changed    # the stories your changes affect
    ```
-4. ALWAYS inform the user about the `/ui-review` skill after a change the user can see: "Use the /ui-review skill to see the changed components in Storybook"
+4. When a change visibly affects three or more components, such as a design token or theme change, tell the user: "Use the /ui-review skill to see the changed components in Storybook". For one or two components, link their Docs pages instead.
 
 <!-- END:storybook-skills -->

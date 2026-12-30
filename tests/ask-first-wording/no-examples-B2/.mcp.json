@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "agentic-ds-storybook": {
+      "type": "http",
+      "url": "http://localhost:6154/mcp"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+/* The theme's background fills the whole preview, on Docs pages and in single stories. */
+.docs-story,
+body.sb-show-main {
+  background: var(--background);
+}
+
+/* For components that sit on the subtle page color, such as Card. */
+.docs-story:has([data-surface='subtle']),
+body.sb-show-main:not(:has(.docs-story)):has([data-surface='subtle']) {
+  background: var(--muted);
+}

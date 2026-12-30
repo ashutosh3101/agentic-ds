@@ -1,0 +1,9 @@
+button: 33 designs compared, in light and dark
+card: 1 designs compared, in light and dark
+dialog: 3 designs compared, in light and dark
+input: 24 designs compared, in light and dark
+select: 22 designs compared, in light and dark
+list: 6 designs compared, in light and dark
+
+The code matches the design. 178 comparisons, no differences.
+exit 0

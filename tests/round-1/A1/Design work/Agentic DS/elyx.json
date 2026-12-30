@@ -1,0 +1,16 @@
+{
+  "canvasColor": {
+    "file": "tokens/primitives.elyx",
+    "token": "neutral.neutral-300"
+  },
+  "assets": {
+    "include": [
+      "resources/assets"
+    ]
+  },
+  "fonts": {
+    "include": [
+      "resources/fonts"
+    ]
+  }
+}

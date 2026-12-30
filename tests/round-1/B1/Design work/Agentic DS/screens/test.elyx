@@ -1,0 +1,785 @@
+import "tokens/radius.elyx" as radius
+import "tokens/colors.elyx" as colors
+import "resources/fonts/textstyles.elyx" as textstyles
+import "tokens/spacings.elyx" as spacings
+import "controls/button.elyx" as button
+
+@with-context(appearance)
+frame1 = frame {
+  left: 264px,
+  top: 315px,
+  width: 1440px,
+  height: 900px,
+  fill: colors.Background.surface,
+  corner-radius: radius.Radius.r1,
+  overflow: .clip,
+  children: [
+    shape2,
+    shape6,
+    shape4,
+    shape7,
+    shape5,
+    shape8,
+    frame16,
+    frame17,
+    frame18,
+    body-medium-emphasis,
+    body-small
+  ],
+
+  shape2 = shape {
+    left: 443px,
+    top: 129px,
+    width: 277px,
+    height: 155px,
+    fill: colors.Background.surface,
+    border: colors.Border.default,
+    type: .rect,
+    corner-radius: radius.Radius.r2
+  }
+
+  shape4 = shape {
+    left: 734.1977px,
+    top: 129.308px,
+    width: 277px,
+    height: 155px,
+    fill: colors.Background.surface,
+    border: colors.Border.default,
+    type: .rect,
+    corner-radius: radius.Radius.r2
+  }
+
+  shape5 = shape {
+    left: 1025.3954px,
+    top: 129.616px,
+    width: 277px,
+    height: 155px,
+    fill: colors.Background.surface,
+    border: colors.Border.default,
+    type: .rect,
+    corner-radius: radius.Radius.r2
+  }
+
+  shape6 = shape {
+    left: 443.1869px,
+    top: 294px,
+    width: 277px,
+    height: 155px,
+    fill: colors.Background.surface,
+    border: colors.Border.default,
+    type: .rect,
+    corner-radius: radius.Radius.r2
+  }
+
+  shape7 = shape {
+    left: 734.3846px,
+    top: 294.308px,
+    width: 277px,
+    height: 155px,
+    fill: colors.Background.surface,
+    border: colors.Border.default,
+    type: .rect,
+    corner-radius: radius.Radius.r2
+  }
+
+  shape8 = shape {
+    left: 1025.5823px,
+    top: 294.616px,
+    width: 277px,
+    height: 155px,
+    fill: colors.Background.surface,
+    border: colors.Border.default,
+    type: .rect,
+    corner-radius: radius.Radius.r2
+  }
+
+  frame18 = frame {
+    left: 694px,
+    top: 515.1573px,
+    width: .auto,
+    height: .auto,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: colors.Background.action-secondary,
+    border: colors.Border.default,
+    shadow: [
+      {
+        drop-shadow: {
+          color: colors.Border.default,
+          offset: point(0px, 1.5px),
+          blur-radius: 0px,
+          spread: 0px
+        }
+      },
+      {
+        inner-shadow: {
+          color: colors.Border.default,
+          offset: point(1px, 1px),
+          blur-radius: 0px,
+          spread: 0px,
+          visible: .false
+        }
+      },
+      {
+        inner-shadow: {
+          color: colors.Border.default,
+          offset: point(-1px, -1px),
+          blur-radius: 0px,
+          spread: 0px,
+          visible: .false
+        }
+      }
+    ],
+    corner-radius: radius.Radius.r1,
+    padding: [spacings.spacings.s2, spacings.spacings.s3],
+    children: body-medium-emphasis_14
+  }
+
+  body-medium-emphasis_14 = text : textstyles.body-medium-emphasis {
+    left: 21px,
+    top: 8px,
+    contents: "Secondary action",
+    fill[0].color: colors.Text.on-action-secondary
+  }
+
+  frame17 = frame {
+    left: 542.876px,
+    top: 515.1573px,
+    width: .auto,
+    height: .auto,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: colors.Background.action-primary,
+    shadow: {
+      drop-shadow: {
+        color: colors.Border.primary,
+        offset: point(0px, 1.5px),
+        blur-radius: 0px,
+        spread: 0px
+      }
+    },
+    corner-radius: radius.Radius.r1,
+    padding: [spacings.spacings.s2, spacings.spacings.s3],
+    children: body-medium-emphasis_13
+  }
+
+  body-medium-emphasis_13 = text : textstyles.body-medium-emphasis {
+    left: 21px,
+    top: 8px,
+    contents: "Primary action",
+    fill[0].color: colors.Text.on-action-primary
+  }
+
+  frame16 = frame {
+    left: 443px,
+    top: 515px,
+    width: .auto,
+    height: .auto,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: colors.Background.action-danger,
+    shadow: {
+      drop-shadow: {
+        color: colors.Border.danger,
+        offset: point(0px, 1.5px),
+        blur-radius: 0px,
+        spread: 0px
+      }
+    },
+    corner-radius: radius.Radius.r1,
+    padding: [spacings.spacings.s2, spacings.spacings.s3],
+    children: body-medium-emphasis_12
+  }
+
+  body-medium-emphasis_12 = text : textstyles.body-medium-emphasis {
+    left: 21px,
+    top: 8px,
+    contents: "Delete",
+    fill[0].color: colors.Text.on-action-danger
+  }
+
+  body-medium-emphasis = text : textstyles.body-medium-emphasis {
+    left: 479px,
+    top: 675px,
+    contents: "Title",
+    fill[0].color: colors.Text.primary
+  }
+
+  body-small = text : textstyles.body-small {
+    left: 479px,
+    top: 696px,
+    contents: "Some body text to check how things look like",
+    fill[0].color: colors.Text.secondary
+  }
+}
+
+@with-context(appearance="dark")
+frame3 = frame {
+  left: 1843px,
+  top: 315px,
+  width: 1440px,
+  height: 900px,
+  fill: colors.Background.surface,
+  corner-radius: radius.Radius.r1,
+  overflow: .clip,
+  children: [
+    shape1,
+    shape2,
+    frame13,
+    frame14,
+    frame15,
+    body-medium-emphasis_16,
+    body-small_3
+  ],
+
+  shape1 = shape {
+    left: 134px,
+    top: 129px,
+    width: 277px,
+    height: 552px,
+    fill: colors.Background.subtle,
+    type: .rect
+  }
+
+  shape2 = shape {
+    left: 443px,
+    top: 129px,
+    width: 277px,
+    height: 552px,
+    fill: colors.Background.surface,
+    border: colors.Border.default,
+    type: .rect,
+    corner-radius: radius.Radius.r2
+  }
+
+  frame15 = frame {
+    left: 359px,
+    top: 734px,
+    width: .auto,
+    height: .auto,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: colors.Background.action-secondary,
+    border: colors.Border.default,
+    shadow: [
+      {
+        drop-shadow: {
+          color: colors.Border.default,
+          offset: point(0px, 1.5px),
+          blur-radius: 0px,
+          spread: 0px
+        }
+      },
+      {
+        inner-shadow: {
+          color: colors.Border.default,
+          offset: point(1px, 1px),
+          blur-radius: 0px,
+          spread: 0px,
+          visible: .false
+        }
+      },
+      {
+        inner-shadow: {
+          color: colors.Border.default,
+          offset: point(-1px, -1px),
+          blur-radius: 0px,
+          spread: 0px,
+          visible: .false
+        }
+      }
+    ],
+    corner-radius: radius.Radius.r1,
+    padding: [spacings.spacings.s2, spacings.spacings.s3],
+    children: body-medium-emphasis_11
+  }
+
+  body-medium-emphasis_11 = text : textstyles.body-medium-emphasis {
+    left: 21px,
+    top: 8px,
+    contents: "Secondary action",
+    fill[0].color: colors.Text.on-action-secondary
+  }
+
+  frame14 = frame {
+    left: 208px,
+    top: 734px,
+    width: .auto,
+    height: .auto,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: colors.Background.action-primary,
+    shadow: {
+      drop-shadow: {
+        color: colors.Border.primary,
+        offset: point(0px, 1.5px),
+        blur-radius: 0px,
+        spread: 0px
+      }
+    },
+    corner-radius: radius.Radius.r1,
+    padding: [spacings.spacings.s2, spacings.spacings.s3],
+    children: body-medium-emphasis_10
+  }
+
+  body-medium-emphasis_10 = text : textstyles.body-medium-emphasis {
+    left: 21px,
+    top: 8px,
+    contents: "Primary action",
+    fill[0].color: colors.Text.on-action-primary
+  }
+
+  frame13 = frame {
+    left: 108.124px,
+    top: 733.8427px,
+    width: .auto,
+    height: .auto,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: colors.Background.action-danger,
+    shadow: {
+      drop-shadow: {
+        color: colors.Border.danger,
+        offset: point(0px, 1.5px),
+        blur-radius: 0px,
+        spread: 0px
+      }
+    },
+    corner-radius: radius.Radius.r1,
+    padding: [spacings.spacings.s2, spacings.spacings.s3],
+    children: body-medium-emphasis_9
+  }
+
+  body-medium-emphasis_9 = text : textstyles.body-medium-emphasis {
+    left: 21px,
+    top: 8px,
+    contents: "Delete",
+    fill[0].color: colors.Text.on-action-danger
+  }
+
+  body-small_3 = text : textstyles.body-small {
+    left: 109px,
+    top: 814.8303px,
+    contents: "Some body text to check how things look like",
+    fill[0].color: colors.Text.secondary
+  }
+
+  body-medium-emphasis_16 = text : textstyles.body-medium-emphasis {
+    left: 109px,
+    top: 793.8303px,
+    contents: "Title",
+    fill[0].color: colors.Text.primary
+  }
+}
+
+@with-context(appearance)
+frame6 = frame {
+  left: 264px,
+  top: 1721.2275px,
+  width: 1440px,
+  height: 900px,
+  fill: colors.Background.subtle,
+  corner-radius: radius.Radius.r1,
+  overflow: .clip,
+  children: [layer19, layer1, button-primary],
+
+  layer1 = frame {
+    left: 450px,
+    top: 79.7725px,
+    width: 540px,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between, item-gap: 210px}},
+    fill: colors.Background.surface,
+    corner-radius: radius.Radius.r3,
+    padding: spacings.spacings.s5,
+    children: [layer2, button-secondary]
+  }
+
+  layer2 = frame {
+    left: 0px,
+    top: 0.2275px,
+    width: 207px,
+    height: 67px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        item-gap: spacings.spacings.s1
+      }
+    },
+    children: [body-medium-emphasis_5, heading-xlarge],
+
+    body-medium-emphasis_5 = text : textstyles.body-medium-emphasis {
+      left: 0px,
+      top: 0px,
+      contents: "Total spent",
+      fill[0].color: colors.Text.secondary
+    }
+
+    heading-xlarge = text : textstyles.heading-xlarge {
+      left: 0px,
+      top: 26px,
+      contents: "₹ 78,000.00"
+    }
+  }
+
+  button-secondary = frame : button.button-secondary-small {
+    left: 417px,
+    top: 0px,
+
+    label {
+      contents: "This month"
+    }
+  }
+
+  layer19 = frame {
+    left: 450px,
+    top: 202.7725px,
+    width: 540px,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center
+      }
+    },
+    fill: colors.Background.surface,
+    corner-radius: radius.Radius.r3,
+    padding: [12px, radius.Radius.r2],
+    children: [
+      layer4,
+      layer5,
+      layer7,
+      layer9,
+      layer11,
+      layer13,
+      layer15,
+      layer17
+    ]
+  }
+
+  layer4 = frame {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between}},
+    border: {color: colors.Border.default, sides: .bottom},
+    padding: [spacings.spacings.s3, spacings.spacings.s2],
+    children: [layer3, body-medium-emphasis_2],
+
+    layer3 = frame {
+      left: 0px,
+      top: 0.2275px,
+      width: 45px,
+      height: .auto,
+      layout: {stack: {direction: .column}},
+      children: [body-medium-emphasis, body-small],
+
+      body-medium-emphasis = text : textstyles.body-medium-emphasis {
+        left: 0px,
+        top: 0px,
+        contents: "Burger"
+      }
+
+      body-small = text : textstyles.body-small {
+        left: 0px,
+        top: 20.7725px,
+        contents: "Food",
+        fill[0].color: colors.Text.secondary
+      }
+    }
+
+    body-medium-emphasis_2 = text : textstyles.body-medium-emphasis {
+      left: 248.7502px,
+      top: 0px,
+      contents: "₹ 900.00",
+      align: .right
+    }
+  }
+
+  layer5 = frame {
+    left: 0px,
+    top: 55px,
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between}},
+    border: {color: colors.Border.default, sides: .bottom},
+    padding: [spacings.spacings.s3, spacings.spacings.s2],
+    children: [layer6, body-medium-emphasis_6],
+
+    layer6 = frame {
+      left: 0px,
+      top: 0.2275px,
+      width: 45px,
+      height: .auto,
+      layout: {stack: {direction: .column}},
+      children: [body-medium-emphasis, body-small],
+
+      body-medium-emphasis = text : textstyles.body-medium-emphasis {
+        left: 0px,
+        top: 0px,
+        contents: "Burger"
+      }
+
+      body-small = text : textstyles.body-small {
+        left: 0px,
+        top: 20.7725px,
+        contents: "Food",
+        fill[0].color: colors.Text.secondary
+      }
+    }
+
+    body-medium-emphasis_6 = text : textstyles.body-medium-emphasis {
+      left: 248.7502px,
+      top: 0px,
+      contents: "₹ 900.00",
+      align: .right
+    }
+  }
+
+  layer7 = frame {
+    left: 0px,
+    top: 110px,
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between}},
+    border: {color: colors.Border.default, sides: .bottom},
+    padding: [spacings.spacings.s3, spacings.spacings.s2],
+    children: [layer8, body-medium-emphasis_7],
+
+    layer8 = frame {
+      left: 0px,
+      top: 0.2275px,
+      width: 45px,
+      height: .auto,
+      layout: {stack: {direction: .column}},
+      children: [body-medium-emphasis, body-small],
+
+      body-medium-emphasis = text : textstyles.body-medium-emphasis {
+        left: 0px,
+        top: 0px,
+        contents: "Burger"
+      }
+
+      body-small = text : textstyles.body-small {
+        left: 0px,
+        top: 20.7725px,
+        contents: "Food",
+        fill[0].color: colors.Text.secondary
+      }
+    }
+
+    body-medium-emphasis_7 = text : textstyles.body-medium-emphasis {
+      left: 248.7502px,
+      top: 0px,
+      contents: "₹ 900.00",
+      align: .right
+    }
+  }
+
+  layer9 = frame {
+    left: 0px,
+    top: 165px,
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between}},
+    border: {color: colors.Border.default, sides: .bottom},
+    padding: [spacings.spacings.s3, spacings.spacings.s2],
+    children: [layer10, body-medium-emphasis_8],
+
+    layer10 = frame {
+      left: 0px,
+      top: 0.2275px,
+      width: 45px,
+      height: .auto,
+      layout: {stack: {direction: .column}},
+      children: [body-medium-emphasis, body-small],
+
+      body-medium-emphasis = text : textstyles.body-medium-emphasis {
+        left: 0px,
+        top: 0px,
+        contents: "Burger"
+      }
+
+      body-small = text : textstyles.body-small {
+        left: 0px,
+        top: 20.7725px,
+        contents: "Food",
+        fill[0].color: colors.Text.secondary
+      }
+    }
+
+    body-medium-emphasis_8 = text : textstyles.body-medium-emphasis {
+      left: 248.7502px,
+      top: 0px,
+      contents: "₹ 900.00",
+      align: .right
+    }
+  }
+
+  layer11 = frame {
+    left: 0px,
+    top: 220px,
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between}},
+    border: {color: colors.Border.default, sides: .bottom},
+    padding: [spacings.spacings.s3, spacings.spacings.s2],
+    children: [layer12, body-medium-emphasis_9],
+
+    layer12 = frame {
+      left: 0px,
+      top: 0.2275px,
+      width: 45px,
+      height: .auto,
+      layout: {stack: {direction: .column}},
+      children: [body-medium-emphasis, body-small],
+
+      body-medium-emphasis = text : textstyles.body-medium-emphasis {
+        left: 0px,
+        top: 0px,
+        contents: "Burger"
+      }
+
+      body-small = text : textstyles.body-small {
+        left: 0px,
+        top: 20.7725px,
+        contents: "Food",
+        fill[0].color: colors.Text.secondary
+      }
+    }
+
+    body-medium-emphasis_9 = text : textstyles.body-medium-emphasis {
+      left: 248.7502px,
+      top: 0px,
+      contents: "₹ 900.00",
+      align: .right
+    }
+  }
+
+  layer13 = frame {
+    left: 0px,
+    top: 275px,
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between}},
+    border: {color: colors.Border.default, sides: .bottom},
+    padding: [spacings.spacings.s3, spacings.spacings.s2],
+    children: [layer14, body-medium-emphasis_10],
+
+    layer14 = frame {
+      left: 0px,
+      top: 0.2275px,
+      width: 45px,
+      height: .auto,
+      layout: {stack: {direction: .column}},
+      children: [body-medium-emphasis, body-small],
+
+      body-medium-emphasis = text : textstyles.body-medium-emphasis {
+        left: 0px,
+        top: 0px,
+        contents: "Burger"
+      }
+
+      body-small = text : textstyles.body-small {
+        left: 0px,
+        top: 20.7725px,
+        contents: "Food",
+        fill[0].color: colors.Text.secondary
+      }
+    }
+
+    body-medium-emphasis_10 = text : textstyles.body-medium-emphasis {
+      left: 248.7502px,
+      top: 0px,
+      contents: "₹ 900.00",
+      align: .right
+    }
+  }
+
+  layer15 = frame {
+    left: 0px,
+    top: 330px,
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between}},
+    border: {color: colors.Border.default, sides: .bottom},
+    padding: [spacings.spacings.s3, spacings.spacings.s2],
+    children: [layer16, body-medium-emphasis_11],
+
+    layer16 = frame {
+      left: 0px,
+      top: 0.2275px,
+      width: 45px,
+      height: .auto,
+      layout: {stack: {direction: .column}},
+      children: [body-medium-emphasis, body-small],
+
+      body-medium-emphasis = text : textstyles.body-medium-emphasis {
+        left: 0px,
+        top: 0px,
+        contents: "Burger"
+      }
+
+      body-small = text : textstyles.body-small {
+        left: 0px,
+        top: 20.7725px,
+        contents: "Food",
+        fill[0].color: colors.Text.secondary
+      }
+    }
+
+    body-medium-emphasis_11 = text : textstyles.body-medium-emphasis {
+      left: 248.7502px,
+      top: 0px,
+      contents: "₹ 900.00",
+      align: .right
+    }
+  }
+
+  layer17 = frame {
+    left: 0px,
+    top: 385px,
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between}},
+    border: {color: colors.Border.default, sides: .bottom},
+    padding: [spacings.spacings.s3, spacings.spacings.s2],
+    children: [layer18, body-medium-emphasis_12],
+
+    layer18 = frame {
+      left: 0px,
+      top: 0.2275px,
+      width: 45px,
+      height: .auto,
+      layout: {stack: {direction: .column}},
+      children: [body-medium-emphasis, body-small],
+
+      body-medium-emphasis = text : textstyles.body-medium-emphasis {
+        left: 0px,
+        top: 0px,
+        contents: "Burger"
+      }
+
+      body-small = text : textstyles.body-small {
+        left: 0px,
+        top: 20.7725px,
+        contents: "Food",
+        fill[0].color: colors.Text.secondary
+      }
+    }
+
+    body-medium-emphasis_12 = text : textstyles.body-medium-emphasis {
+      left: 248.7502px,
+      top: 0px,
+      contents: "₹ 900.00",
+      align: .right
+    }
+  }
+
+  button-primary = frame : button.button-primary {
+    left: 450px,
+    top: 738.7725px,
+    width: 540px,
+
+    label {
+      contents: "Add new"
+    }
+  }
+}

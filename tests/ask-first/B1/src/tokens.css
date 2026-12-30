@@ -1,0 +1,163 @@
+/* Generated from tokens.json by `npm run tokens`. Do not edit by hand. */
+
+:root {
+  /* Color ramps: raw values. Use the roles below instead. */
+  --neutral-50: #fafafa;
+  --neutral-100: #f5f5f5;
+  --neutral-200: #e5e5e5;
+  --neutral-300: #d4d4d4;
+  --neutral-400: #a1a1a1;
+  --neutral-500: #737373;
+  --neutral-600: #525252;
+  --neutral-700: #404040;
+  --neutral-800: #262626;
+  --neutral-900: #171717;
+  --neutral-950: #0a0a0a;
+  --brand-50: #f5f3ff;
+  --brand-100: #ede9fe;
+  --brand-200: #ddd6ff;
+  --brand-300: #c4b4ff;
+  --brand-400: #a684ff;
+  --brand-500: #8e51ff;
+  --brand-600: #7f22fe;
+  --brand-700: #7008e7;
+  --brand-800: #5d0ec0;
+  --brand-900: #4d179a;
+  --brand-950: #2f0d68;
+  --blue-50: #eff6ff;
+  --blue-100: #dbeafe;
+  --blue-200: #bedbff;
+  --blue-300: #8ec5ff;
+  --blue-400: #51a2ff;
+  --blue-500: #2b7fff;
+  --blue-600: #155dfc;
+  --blue-700: #1447e6;
+  --blue-800: #193cb8;
+  --blue-900: #1c398e;
+  --blue-950: #162456;
+  --red-50: #fef2f2;
+  --red-100: #ffe2e2;
+  --red-200: #ffc9c9;
+  --red-300: #ffa2a2;
+  --red-400: #ff6467;
+  --red-500: #fb2c36;
+  --red-600: #e7000b;
+  --red-700: #c10007;
+  --red-800: #9f0712;
+  --red-900: #82181a;
+  --red-950: #460809;
+  --green-50: #f0fdf4;
+  --green-100: #dcfce7;
+  --green-200: #b9f8cf;
+  --green-300: #7bf1a8;
+  --green-400: #05df72;
+  --green-500: #00c950;
+  --green-600: #00a63e;
+  --green-700: #008236;
+  --green-800: #016630;
+  --green-900: #0d542b;
+  --green-950: #032e15;
+  --amber-50: #fffbeb;
+  --amber-100: #fef3c6;
+  --amber-200: #fee685;
+  --amber-300: #ffd230;
+  --amber-400: #ffb900;
+  --amber-500: #fe9a00;
+  --amber-600: #e17100;
+  --amber-700: #bb4d00;
+  --amber-800: #973c00;
+  --amber-900: #7b3306;
+  --amber-950: #461901;
+
+  /* Type */
+  --textsize-body-small: 0.75rem;
+  --textsize-body-medium: 0.875rem;
+  --textsize-heading-small: 1rem;
+  --textsize-heading-medium: 1.25rem;
+  --textsize-heading-large: 1.75rem;
+  --textsize-heading-xlarge: 2.25rem;
+  --line-height-body-small: 1.5;
+  --line-height-body-medium: 1.5;
+  --line-height-heading-small: 1.2;
+  --line-height-heading-medium: 1.2;
+  --line-height-heading-large: 1.15;
+  --line-height-heading-xlarge: 1.15;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-light: 300;
+
+  /* Spacing, radius, lines, icons */
+  --spacing-s1: 4px;
+  --spacing-s2: 8px;
+  --spacing-s3: 12px;
+  --spacing-s4: 16px;
+  --spacing-s5: 24px;
+  --spacing-s6: 32px;
+  --spacing-s7: 48px;
+  --spacing-s8: 64px;
+  --radius-r0: 4px;
+  --radius-r1: 8px;
+  --radius-r2: 12px;
+  --radius-r3: 16px;
+  --stroke-border: 1px;
+  --stroke-focus-gap: 1px;
+  --stroke-focus-ring: 3px;
+  --icon-size-default: 16px;
+}
+
+/* Color roles, light */
+:root {
+  --background-surface: var(--neutral-50);
+  --background-subtle: var(--neutral-100);
+  --background-action-primary: var(--brand-600);
+  --background-action-danger: var(--red-600);
+  --background-action-secondary: var(--neutral-50);
+  --background-action-primary-hover: var(--brand-700);
+  --background-action-danger-hover: var(--red-700);
+  --background-action-secondary-hover: var(--neutral-100);
+  --background-disabled: var(--neutral-200);
+  --background-overlay: rgb(10 10 10 / 0.75);
+  --border-default: var(--neutral-200);
+  --border-primary: var(--brand-700);
+  --border-danger: var(--red-700);
+  --border-primary-hover: var(--brand-800);
+  --border-danger-hover: var(--red-800);
+  --border-focus: var(--brand-400);
+  --border-default-hover: var(--neutral-300);
+  --text-primary: var(--neutral-950);
+  --text-secondary: var(--neutral-600);
+  --text-on-action-primary: var(--neutral-50);
+  --text-on-action-secondary: var(--neutral-950);
+  --text-on-action-danger: var(--neutral-50);
+  --text-disabled: var(--neutral-400);
+  --text-danger: var(--red-600);
+}
+
+/* Color roles, dark */
+.dark {
+  --background-surface: var(--neutral-950);
+  --background-subtle: var(--neutral-900);
+  --background-action-primary: var(--brand-500);
+  --background-action-danger: var(--red-500);
+  --background-action-secondary: var(--neutral-950);
+  --background-action-primary-hover: var(--brand-600);
+  --background-action-danger-hover: var(--red-600);
+  --background-action-secondary-hover: var(--neutral-900);
+  --background-disabled: var(--neutral-800);
+  --background-overlay: rgb(10 10 10 / 0.85);
+  --border-default: var(--neutral-800);
+  --border-primary: var(--brand-600);
+  --border-danger: var(--red-600);
+  --border-primary-hover: var(--brand-700);
+  --border-danger-hover: var(--red-700);
+  --border-focus: var(--brand-900);
+  --border-default-hover: var(--neutral-700);
+  --text-primary: var(--neutral-50);
+  --text-secondary: var(--neutral-400);
+  --text-on-action-primary: var(--neutral-50);
+  --text-on-action-secondary: var(--neutral-50);
+  --text-on-action-danger: var(--neutral-50);
+  --text-disabled: var(--neutral-600);
+  --text-danger: var(--red-400);
+}

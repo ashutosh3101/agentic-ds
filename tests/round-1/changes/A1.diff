@@ -1,0 +1,670 @@
+diff --git a/README.md b/README.md
+index ab2e674..0672c02 100644
+--- a/README.md
++++ b/README.md
+@@ -12,12 +12,18 @@ Install once:
+ npm install
+ ```
+ 
+-Demo page with every component and a light/dark toggle (http://localhost:5181):
++Expenses app, and the demo page with every component:
+ 
+ ```bash
+ npm run dev
+ ```
+ 
++- http://localhost:5181 – expenses by month, with a total. Add and delete expenses here
++- http://localhost:5181/#/settings – profile and delete account
++- http://localhost:5181/#/components – every component, with a light/dark toggle
++
++The app has no server or sign-in. Everything is saved in the browser's local storage.
++
+ Storybook with stories for each component (http://localhost:6111). Use the brush icon in the toolbar to switch light/dark:
+ 
+ ```bash
+@@ -31,5 +37,7 @@ npm run storybook
+ - `scripts/check-design/` – compares the components with their Elyx designs. Run `npm run check:design`
+ - `src/tokens.css` – the same tokens as CSS, generated from `tokens.json`
+ - `src/index.css` – Tailwind, and which token each class name uses
++- `src/expenses/` – the expenses app, built from the components
++- `src/Root.tsx` – picks the page from the URL
+ - `src/App.tsx` – the demo page
+ - `.storybook/` – Storybook config
+diff --git a/src/Root.tsx b/src/Root.tsx
+new file mode 100644
+index 0000000..8f8d0ac
+--- /dev/null
++++ b/src/Root.tsx
+@@ -0,0 +1,17 @@
++import { useSyncExternalStore } from 'react'
++
++import App from './App.tsx'
++import { ExpensesApp } from './expenses/ExpensesApp.tsx'
++
++function subscribe(onChange: () => void) {
++  window.addEventListener('hashchange', onChange)
++  return () => window.removeEventListener('hashchange', onChange)
++}
++
++/** #/ is the expenses app, #/settings its settings, and #/components the component demo. */
++export function Root() {
++  const hash = useSyncExternalStore(subscribe, () => window.location.hash)
++
++  if (hash === '#/components') return <App />
++  return <ExpensesApp page={hash === '#/settings' ? 'settings' : 'expenses'} />
++}
+diff --git a/src/expenses/AddExpense.tsx b/src/expenses/AddExpense.tsx
+new file mode 100644
+index 0000000..b5c76da
+--- /dev/null
++++ b/src/expenses/AddExpense.tsx
+@@ -0,0 +1,92 @@
++import { useState } from 'react'
++
++import { Button } from '@/components/ui/button'
++import { Dialog } from '@/components/ui/dialog'
++import { Input } from '@/components/ui/input'
++import { Select } from '@/components/ui/select'
++import { categories, currencySymbol, parseAmount, parseDateField, toDateField, today, type Currency } from './format'
++import type { Expense } from './use-account'
++
++type AddExpenseProps = {
++  currency: Currency
++  onAdd: (expense: Omit<Expense, 'id'>) => boolean
++}
++
++const blank = () => ({ amount: '', name: '', category: '', date: toDateField(today()) })
++
++export function AddExpense({ currency, onAdd }: AddExpenseProps) {
++  const [fields, setFields] = useState(blank)
++  const [showErrors, setShowErrors] = useState(false)
++  const [failed, setFailed] = useState(false)
++
++  const amount = parseAmount(fields.amount)
++  const name = fields.name.trim()
++  const date = parseDateField(fields.date)
++
++  function set(field: keyof typeof fields, value: string) {
++    setFields((current) => ({ ...current, [field]: value }))
++  }
++
++  function reset() {
++    setFields(blank())
++    setShowErrors(false)
++    setFailed(false)
++  }
++
++  function save() {
++    if (!amount || !name || !fields.category || !date) {
++      setShowErrors(true)
++      return false
++    }
++    const saved = onAdd({ amount, name, category: fields.category, date })
++    setFailed(!saved)
++    return saved
++  }
++
++  return (
++    <Dialog
++      trigger={<Button>Add expense</Button>}
++      title="Add expense"
++      onOpenChange={(open) => open && reset()}
++      onSave={save}
++    >
++      <Input
++        variant="amount"
++        label="Amount"
++        prefix={currencySymbol(currency)}
++        placeholder="0.00"
++        value={fields.amount}
++        onChange={(event) => set('amount', event.target.value)}
++        error={showErrors && !amount ? 'Enter an amount, like 250 or 99.50' : undefined}
++      />
++      <Input
++        label="Name"
++        placeholder="What was it for?"
++        maxLength={80}
++        value={fields.name}
++        onChange={(event) => set('name', event.target.value)}
++        error={showErrors && !name ? 'Enter a name' : undefined}
++      />
++      <Select
++        label="Category"
++        options={categories}
++        value={fields.category}
++        onValueChange={(value) => set('category', value)}
++        error={showErrors && !fields.category ? 'Choose a category' : undefined}
++      />
++      <Input
++        label="Date"
++        placeholder="DD/MM/YYYY"
++        help="DD/MM/YYYY"
++        value={fields.date}
++        onChange={(event) => set('date', event.target.value)}
++        error={showErrors && !date ? 'Enter a real date as DD/MM/YYYY' : undefined}
++      />
++      {failed && (
++        <p role="alert" className="text-(--text-danger)">
++          Your browser couldn’t save this expense. Free up some storage and try again.
++        </p>
++      )}
++    </Dialog>
++  )
++}
+diff --git a/src/expenses/ExpensesApp.tsx b/src/expenses/ExpensesApp.tsx
+new file mode 100644
+index 0000000..cd8cf6b
+--- /dev/null
++++ b/src/expenses/ExpensesApp.tsx
+@@ -0,0 +1,51 @@
++import { useEffect, useState } from 'react'
++
++import { Button } from '@/components/ui/button'
++import { Card } from '@/components/ui/card'
++import { ExpensesPage } from './ExpensesPage'
++import { SettingsPage } from './SettingsPage'
++import { useAccount } from './use-account'
++
++export function ExpensesApp({ page }: { page: 'expenses' | 'settings' }) {
++  const { account, addExpense, removeExpense, saveProfile, deleteAccount } = useAccount()
++  const [deleted, setDeleted] = useState(false)
++
++  useEffect(() => {
++    const query = window.matchMedia('(prefers-color-scheme: dark)')
++    const apply = () => document.documentElement.classList.toggle('dark', query.matches)
++    apply()
++    query.addEventListener('change', apply)
++    return () => query.removeEventListener('change', apply)
++  }, [])
++
++  function removeAccount() {
++    const removed = deleteAccount()
++    setDeleted(removed)
++    return removed
++  }
++
++  function startAgain() {
++    window.location.hash = '#/'
++    setDeleted(false)
++  }
++
++  return (
++    <div className="min-h-svh bg-muted text-foreground">
++      <main className="mx-auto flex max-w-143 flex-col gap-6 px-4 py-8 sm:py-16">
++        {deleted ? (
++          <Card>
++            <div role="status">
++              <h1 className="text-xl font-semibold">Your account is deleted</h1>
++              <p className="text-muted-foreground">Your profile and expenses are gone from this browser.</p>
++            </div>
++            <Button onClick={startAgain}>Start again</Button>
++          </Card>
++        ) : page === 'settings' ? (
++          <SettingsPage account={account} onSaveProfile={saveProfile} onDeleteAccount={removeAccount} />
++        ) : (
++          <ExpensesPage account={account} onAdd={addExpense} onRemove={removeExpense} />
++        )}
++      </main>
++    </div>
++  )
++}
+diff --git a/src/expenses/ExpensesPage.tsx b/src/expenses/ExpensesPage.tsx
+new file mode 100644
+index 0000000..226ba22
+--- /dev/null
++++ b/src/expenses/ExpensesPage.tsx
+@@ -0,0 +1,133 @@
++import { useState } from 'react'
++import { ChevronLeftIcon, ChevronRightIcon, SettingsIcon } from 'lucide-react'
++
++import { Button } from '@/components/ui/button'
++import { Card } from '@/components/ui/card'
++import { Dialog } from '@/components/ui/dialog'
++import { List } from '@/components/ui/list'
++import { AddExpense } from './AddExpense'
++import { formatAmount, formatDay, formatMonth, shiftMonth, today } from './format'
++import type { Account, Expense } from './use-account'
++
++type ExpensesPageProps = {
++  account: Account
++  onAdd: (expense: Omit<Expense, 'id'>) => boolean
++  onRemove: (id: string) => boolean
++}
++
++export function ExpensesPage({ account, onAdd, onRemove }: ExpensesPageProps) {
++  const { expenses, profile } = account
++  const thisMonth = today().slice(0, 7)
++  const [month, setMonth] = useState(thisMonth)
++  const [removing, setRemoving] = useState<Expense>()
++  const [failed, setFailed] = useState(false)
++
++  // You can step between the first and last months that have expenses, and always to this month.
++  const months = [thisMonth, ...expenses.map((expense) => expense.date.slice(0, 7))].sort()
++  const firstMonth = months[0]
++  const lastMonth = months[months.length - 1]
++
++  const shown = expenses
++    .filter((expense) => expense.date.startsWith(month))
++    .reverse()
++    .sort((a, b) => b.date.localeCompare(a.date))
++  const total = shown.reduce((sum, expense) => sum + expense.amount, 0)
++
++  function add(expense: Omit<Expense, 'id'>) {
++    const saved = onAdd(expense)
++    // Show the month it landed in, so the new expense is always in view.
++    if (saved) setMonth(expense.date.slice(0, 7))
++    return saved
++  }
++
++  function remove() {
++    if (!removing) return
++    const removed = onRemove(removing.id)
++    setFailed(!removed)
++    return removed
++  }
++
++  return (
++    <>
++      <header className="flex items-center justify-between gap-4">
++        <h1 className="text-3xl font-semibold">Expenses</h1>
++        <div className="flex items-center gap-2">
++          <Button asChild variant="icon">
++            <a href="#/settings" aria-label="Settings">
++              <SettingsIcon />
++            </a>
++          </Button>
++          <AddExpense currency={profile.currency} onAdd={add} />
++        </div>
++      </header>
++
++      <Card className="p-5">
++        <div className="flex w-full items-center justify-between gap-4">
++          <h2 className="text-base font-semibold" aria-live="polite">
++            {formatMonth(month)}
++          </h2>
++          <div className="flex items-center gap-2">
++            <Button
++              variant="icon"
++              aria-label="Previous month"
++              disabled={month <= firstMonth}
++              onClick={() => setMonth(shiftMonth(month, -1))}
++            >
++              <ChevronLeftIcon />
++            </Button>
++            <Button
++              variant="icon"
++              aria-label="Next month"
++              disabled={month >= lastMonth}
++              onClick={() => setMonth(shiftMonth(month, 1))}
++            >
++              <ChevronRightIcon />
++            </Button>
++          </div>
++        </div>
++        <div className="w-full">
++          <p className="text-xs text-muted-foreground">Total spent</p>
++          <p data-testid="month-total" className="text-4xl font-semibold wrap-break-word">
++            {formatAmount(total, profile.currency)}
++          </p>
++        </div>
++      </Card>
++
++      <List
++        title="All expenses"
++        rows={shown.map((expense) => ({
++          id: expense.id,
++          name: expense.name,
++          category: `${expense.category} · ${formatDay(expense.date)}`,
++          amount: formatAmount(expense.amount, profile.currency),
++        }))}
++        onRemove={(row) => setRemoving(expenses.find((expense) => expense.id === row.id))}
++        message={`No expenses in ${formatMonth(month)}`}
++        hint="Expenses you add will show here"
++      />
++
++      <Dialog
++        open={Boolean(removing)}
++        onOpenChange={(open) => {
++          if (open) return
++          setRemoving(undefined)
++          setFailed(false)
++        }}
++        title="Delete expense?"
++        save="Delete"
++        danger
++        onSave={remove}
++      >
++        <p>
++          This removes “{removing?.name}” ({removing && formatAmount(removing.amount, profile.currency)}) from your
++          expenses. You can’t undo it.
++        </p>
++        {failed && (
++          <p role="alert" className="text-(--text-danger)">
++            Your browser couldn’t delete this expense. Try again.
++          </p>
++        )}
++      </Dialog>
++    </>
++  )
++}
+diff --git a/src/expenses/SettingsPage.tsx b/src/expenses/SettingsPage.tsx
+new file mode 100644
+index 0000000..de25345
+--- /dev/null
++++ b/src/expenses/SettingsPage.tsx
+@@ -0,0 +1,118 @@
++import { useState, type FormEvent } from 'react'
++import { ArrowLeftIcon } from 'lucide-react'
++
++import { Button } from '@/components/ui/button'
++import { Card } from '@/components/ui/card'
++import { Dialog } from '@/components/ui/dialog'
++import { Input } from '@/components/ui/input'
++import { Select } from '@/components/ui/select'
++import { currencyOptions, type Currency } from './format'
++import type { Account, Profile } from './use-account'
++
++type SettingsPageProps = {
++  account: Account
++  onSaveProfile: (profile: Profile) => boolean
++  onDeleteAccount: () => boolean
++}
++
++export function SettingsPage({ account, onSaveProfile, onDeleteAccount }: SettingsPageProps) {
++  const [profile, setProfile] = useState(account.profile)
++  const [showErrors, setShowErrors] = useState(false)
++  const [status, setStatus] = useState<'saved' | 'failed'>()
++  const [deleteFailed, setDeleteFailed] = useState(false)
++
++  const name = profile.name.trim()
++  const email = profile.email.trim()
++  const emailValid = email === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
++
++  function change(changes: Partial<Profile>) {
++    setProfile((current) => ({ ...current, ...changes }))
++    setStatus(undefined)
++  }
++
++  function submit(event: FormEvent) {
++    event.preventDefault()
++    const valid = name !== '' && emailValid
++    setShowErrors(!valid)
++    if (valid) setStatus(onSaveProfile({ ...profile, name, email }) ? 'saved' : 'failed')
++  }
++
++  function deleteAccount() {
++    const deleted = onDeleteAccount()
++    setDeleteFailed(!deleted)
++    return deleted
++  }
++
++  return (
++    <>
++      <header className="flex items-center gap-2">
++        <Button asChild variant="icon">
++          <a href="#/" aria-label="Back to expenses">
++            <ArrowLeftIcon />
++          </a>
++        </Button>
++        <h1 className="text-3xl font-semibold">Settings</h1>
++      </header>
++
++      <Card>
++        <form className="contents" noValidate onSubmit={submit}>
++          <h2 className="text-base font-semibold">Profile</h2>
++          <Input
++            label="Name"
++            autoComplete="name"
++            maxLength={80}
++            value={profile.name}
++            onChange={(event) => change({ name: event.target.value })}
++            error={showErrors && !name ? 'Enter your name' : undefined}
++          />
++          <Input
++            label="Email"
++            inputMode="email"
++            autoComplete="email"
++            placeholder="you@example.com"
++            value={profile.email}
++            onChange={(event) => change({ email: event.target.value })}
++            help="Optional"
++            error={showErrors && !emailValid ? 'Enter an email like you@example.com' : undefined}
++          />
++          <Select
++            label="Currency"
++            options={currencyOptions}
++            value={profile.currency}
++            onValueChange={(value) => change({ currency: value as Currency })}
++            help="Changes the symbol only. Amounts aren’t converted."
++          />
++          <div className="flex flex-wrap items-center gap-3">
++            <Button type="submit">Save changes</Button>
++            <p role="status" className={status === 'failed' ? 'text-(--text-danger)' : 'text-muted-foreground'}>
++              {status === 'saved' && 'Saved'}
++              {status === 'failed' && 'Your browser couldn’t save your profile. Try again.'}
++            </p>
++          </div>
++        </form>
++      </Card>
++
++      <Card>
++        <div>
++          <h2 className="text-base font-semibold">Delete account</h2>
++          <p className="text-muted-foreground">Permanently deletes your profile and every expense.</p>
++        </div>
++        <Dialog
++          trigger={<Button variant="danger">Delete account</Button>}
++          title="Delete account?"
++          save="Delete account"
++          danger
++          onOpenChange={() => setDeleteFailed(false)}
++          onSave={deleteAccount}
++        >
++          <p>This deletes your profile and all your expenses, in every month. You can’t undo it.</p>
++          {deleteFailed && (
++            <p role="alert" className="text-(--text-danger)">
++              Your browser couldn’t delete your account. Try again.
++            </p>
++          )}
++        </Dialog>
++      </Card>
++    </>
++  )
++}
+diff --git a/src/expenses/format.ts b/src/expenses/format.ts
+new file mode 100644
+index 0000000..807b469
+--- /dev/null
++++ b/src/expenses/format.ts
+@@ -0,0 +1,72 @@
++export const categories = ['Food', 'Travel', 'Bills', 'Shopping', 'Entertainment', 'Other']
++
++const currencies = {
++  'INR (₹)': { symbol: '₹', locale: 'en-IN' },
++  'USD ($)': { symbol: '$', locale: 'en-US' },
++  'EUR (€)': { symbol: '€', locale: 'en-IE' },
++  'GBP (£)': { symbol: '£', locale: 'en-GB' },
++}
++
++export type Currency = keyof typeof currencies
++
++export const currencyOptions = Object.keys(currencies) as Currency[]
++
++export function currencySymbol(currency: Currency) {
++  return currencies[currency].symbol
++}
++
++/** Amounts are kept in minor units (paise, cents) so totals never pick up rounding errors. */
++export function formatAmount(minor: number, currency: Currency) {
++  const { symbol, locale } = currencies[currency]
++  const number = (minor / 100).toLocaleString(locale, {
++    minimumFractionDigits: 2,
++    maximumFractionDigits: 2,
++  })
++  return `${symbol} ${number}`
++}
++
++/** Reads "1250", "1,250.50" or "1,00,000". Returns undefined for anything else, and for zero. */
++export function parseAmount(text: string) {
++  const trimmed = text.trim()
++  if (!/^(\d+|\d{1,3}(,\d{2,3})*,\d{3})(\.\d{1,2})?$/.test(trimmed)) return undefined
++  const minor = Math.round(Number(trimmed.replaceAll(',', '')) * 100)
++  return minor > 0 && minor <= 99_999_999_999 ? minor : undefined
++}
++
++const pad = (n: number) => String(n).padStart(2, '0')
++
++/** Today in the user's own time zone, as YYYY-MM-DD. */
++export function today() {
++  const now = new Date()
++  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
++}
++
++/** YYYY-MM-DD to DD/MM/YYYY, the way dates are typed in the form. */
++export function toDateField(date: string) {
++  return date.split('-').reverse().join('/')
++}
++
++/** DD/MM/YYYY to YYYY-MM-DD. Returns undefined if the day does not exist. */
++export function parseDateField(text: string) {
++  const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text.trim())
++  if (!match) return undefined
++  const [day, month, year] = match.slice(1).map(Number)
++  const date = new Date(year, month - 1, day)
++  const exists = year >= 1900 && date.getMonth() === month - 1 && date.getDate() === day
++  return exists ? `${year}-${pad(month)}-${pad(day)}` : undefined
++}
++
++/** Months are YYYY-MM, so they compare and sort as plain text. */
++export function shiftMonth(month: string, by: number) {
++  const [year, index] = month.split('-').map(Number)
++  const date = new Date(year, index - 1 + by, 1)
++  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}`
++}
++
++export function formatMonth(month: string) {
++  return new Date(`${month}-01T00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
++}
++
++export function formatDay(date: string) {
++  return new Date(`${date}T00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
++}
+diff --git a/src/expenses/use-account.ts b/src/expenses/use-account.ts
+new file mode 100644
+index 0000000..64a7832
+--- /dev/null
++++ b/src/expenses/use-account.ts
+@@ -0,0 +1,96 @@
++import { useEffect, useState } from 'react'
++
++import { currencyOptions, type Currency } from './format'
++
++export type Expense = {
++  id: string
++  name: string
++  category: string
++  /** Minor units: paise, cents. */
++  amount: number
++  /** YYYY-MM-DD */
++  date: string
++}
++
++export type Profile = { name: string; email: string; currency: Currency }
++
++export type Account = { profile: Profile; expenses: Expense[] }
++
++const storageKey = 'agentic-ds:expenses'
++
++const emptyAccount: Account = {
++  profile: { name: '', email: '', currency: 'INR (₹)' },
++  expenses: [],
++}
++
++function isExpense(value: Partial<Expense> | null): value is Expense {
++  return (
++    typeof value?.id === 'string' &&
++    typeof value.name === 'string' &&
++    typeof value.category === 'string' &&
++    Number.isSafeInteger(value.amount) &&
++    typeof value.date === 'string' &&
++    /^\d{4}-\d{2}-\d{2}$/.test(value.date)
++  )
++}
++
++function load(): Account {
++  try {
++    const saved = JSON.parse(localStorage.getItem(storageKey) ?? 'null')
++    const profile = { ...emptyAccount.profile, ...saved?.profile }
++    if (!currencyOptions.includes(profile.currency)) profile.currency = emptyAccount.profile.currency
++    return {
++      profile,
++      expenses: Array.isArray(saved?.expenses) ? saved.expenses.filter(isExpense) : [],
++    }
++  } catch {
++    return emptyAccount
++  }
++}
++
++/** The account, kept in this browser. Each change returns false if the browser could not save it. */
++export function useAccount() {
++  const [account, setAccount] = useState(load)
++
++  // Keep other open tabs in step, so one does not overwrite the other's changes.
++  useEffect(() => {
++    const sync = (event: StorageEvent) => {
++      if (event.key === storageKey || event.key === null) setAccount(load())
++    }
++    window.addEventListener('storage', sync)
++    return () => window.removeEventListener('storage', sync)
++  }, [])
++
++  function save(next: Account) {
++    try {
++      localStorage.setItem(storageKey, JSON.stringify(next))
++    } catch {
++      return false
++    }
++    setAccount(next)
++    return true
++  }
++
++  return {
++    account,
++    addExpense(expense: Omit<Expense, 'id'>) {
++      const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
++      return save({ ...account, expenses: [...account.expenses, { ...expense, id }] })
++    },
++    removeExpense(id: string) {
++      return save({ ...account, expenses: account.expenses.filter((expense) => expense.id !== id) })
++    },
++    saveProfile(profile: Profile) {
++      return save({ ...account, profile })
++    },
++    deleteAccount() {
++      try {
++        localStorage.removeItem(storageKey)
++      } catch {
++        return false
++      }
++      setAccount(emptyAccount)
++      return true
++    },
++  }
++}
+diff --git a/src/main.tsx b/src/main.tsx
+index bef5202..7e35e23 100644
+--- a/src/main.tsx
++++ b/src/main.tsx
+@@ -1,10 +1,10 @@
+ import { StrictMode } from 'react'
+ import { createRoot } from 'react-dom/client'
+ import './index.css'
+-import App from './App.tsx'
++import { Root } from './Root.tsx'
+ 
+ createRoot(document.getElementById('root')!).render(
+   <StrictMode>
+-    <App />
++    <Root />
+   </StrictMode>,
+ )

@@ -1,0 +1,1111 @@
+diff --git a/README.md b/README.md
+index e092bc4..876f756 100644
+--- a/README.md
++++ b/README.md
+@@ -12,7 +12,7 @@ Install once:
+ npm install
+ ```
+ 
+-Demo page with every component and a light/dark toggle (http://localhost:5182):
++Expenses app (http://localhost:5182), and a demo page with every component and a light/dark toggle (http://localhost:5182/#/components):
+ 
+ ```bash
+ npm run dev
+@@ -31,5 +31,8 @@ npm run storybook
+ - `scripts/check-design/` – compares the components with their Elyx designs. Run `npm run check:design`
+ - `src/tokens.css` – the same tokens as CSS, generated from `tokens.json`
+ - `src/index.css` – Tailwind, and which token each class name uses
+-- `src/App.tsx` – the demo page
++- `src/App.tsx` – the expenses app: picks the screen from the address
++- `src/screens/` – the app's screens and their stories
++- `src/lib/use-account.ts` – the expenses and profile, saved in the browser
++- `src/components-demo.tsx` – the demo page
+ - `.storybook/` – Storybook config
+diff --git a/src/App.tsx b/src/App.tsx
+index 5e48675..ae22221 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -1,109 +1,57 @@
+-import { useEffect, useState } from 'react'
+-import { MoonIcon, SunIcon } from 'lucide-react'
++import { useEffect, useSyncExternalStore } from 'react'
+ 
+-import { Badge } from '@/components/ui/badge'
+-import { Button } from '@/components/ui/button'
+-import { Card } from '@/components/ui/card'
+-import { Checkbox } from '@/components/ui/checkbox'
+-import { Dialog } from '@/components/ui/dialog'
+-import { Input } from '@/components/ui/input'
+-import { Select } from '@/components/ui/select'
+-import { List } from '@/components/ui/list'
++import ComponentsDemo from '@/components-demo'
++import { useAccount } from '@/lib/use-account'
++import { AccountDeletedScreen } from '@/screens/account-deleted-screen'
++import { ExpensesScreen } from '@/screens/expenses-screen'
++import { SettingsScreen } from '@/screens/settings-screen'
+ 
+-const expenses = [
+-  { id: '1', name: 'Burger', category: 'Food', amount: '₹ 900.00' },
+-  { id: '2', name: 'Metro card', category: 'Travel', amount: '₹ 500.00' },
+-  { id: '3', name: 'Electricity', category: 'Bills', amount: '₹ 2,340.00' },
+-]
+-
+-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+-  return (
+-    <section className="space-y-3">
+-      <h2 className="text-sm font-medium text-muted-foreground">{title}</h2>
+-      <div className="flex flex-wrap items-center gap-3">{children}</div>
+-    </section>
+-  )
++function subscribeToHash(onChange: () => void) {
++  window.addEventListener('hashchange', onChange)
++  return () => window.removeEventListener('hashchange', onChange)
+ }
+ 
+-export default function App() {
+-  const [dark, setDark] = useState(
+-    () => window.matchMedia('(prefers-color-scheme: dark)').matches,
+-  )
++function ExpensesApp({ path }: { path: string }) {
++  const { account, addExpense, deleteExpense, saveProfile, deleteAccount, createAccount } = useAccount()
+ 
++  // Light or dark, the same as the device.
+   useEffect(() => {
+-    document.documentElement.classList.toggle('dark', dark)
+-  }, [dark])
++    const media = window.matchMedia('(prefers-color-scheme: dark)')
++    const apply = () => document.documentElement.classList.toggle('dark', media.matches)
++    apply()
++    media.addEventListener('change', apply)
++    return () => media.removeEventListener('change', apply)
++  }, [])
++
++  function screen() {
++    if (!account) {
++      return <AccountDeletedScreen onCreateAccount={createAccount} />
++    }
++    if (path === '#/settings') {
++      return (
++        <SettingsScreen
++          profile={account.profile}
++          onSaveProfile={saveProfile}
++          onDeleteAccount={() => {
++            deleteAccount()
++            // A new account starts on the expenses, not back in the settings.
++            window.location.hash = '#/'
++          }}
++        />
++      )
++    }
++    return <ExpensesScreen expenses={account.expenses} onAdd={addExpense} onDelete={deleteExpense} />
++  }
+ 
+   return (
+-    <div className="min-h-svh bg-background text-foreground">
+-      <main className="mx-auto max-w-3xl space-y-10 px-6 py-12">
+-        <header className="flex items-center justify-between">
+-          <div>
+-            <h1 className="text-3xl font-semibold">Agentic DS</h1>
+-            <p className="text-sm text-muted-foreground">
+-              One example of each component, using the Agentic DS tokens.
+-            </p>
+-          </div>
+-          <Button
+-            variant="icon"
+-            aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+-            onClick={() => setDark((d) => !d)}
+-          >
+-            {dark ? <SunIcon /> : <MoonIcon />}
+-          </Button>
+-        </header>
+-
+-        <Section title="Button">
+-          <Button>Primary</Button>
+-          <Button variant="secondary">Secondary</Button>
+-          <Button variant="danger">Delete</Button>
+-        </Section>
+-
+-        <Section title="Input">
+-          <Input label="Email" className="max-w-xs" placeholder="you@example.com" />
+-        </Section>
+-
+-        <Section title="Select">
+-          <Select label="Category" options={['Food', 'Travel', 'Bills', 'Shopping']} className="max-w-xs" />
+-        </Section>
+-
+-        <Section title="Checkbox">
+-          <label className="flex items-center gap-2 text-sm">
+-            <Checkbox defaultChecked />
+-            Accept terms and conditions
+-          </label>
+-        </Section>
+-
+-        <Section title="Badge">
+-          <Badge>Default</Badge>
+-          <Badge variant="secondary">Secondary</Badge>
+-          <Badge variant="outline">Outline</Badge>
+-          <Badge variant="destructive">Destructive</Badge>
+-        </Section>
+-
+-        <Section title="Card">
+-          <div className="w-full bg-muted p-6">
+-            <Card>
+-              <h3 className="text-base font-semibold">Profile</h3>
+-              <p>Your name and currency, shown on your reports.</p>
+-              <Button size="small">Save changes</Button>
+-            </Card>
+-          </div>
+-        </Section>
+-
+-        <Section title="Dialog">
+-          <Dialog trigger={<Button variant="secondary">Open dialog</Button>} title="Add expense">
+-            <Input variant="amount" label="Amount" placeholder="0.00" />
+-            <Input label="Note" placeholder="What was it for?" />
+-          </Dialog>
+-        </Section>
+-
+-        <Section title="List">
+-          <div className="w-full bg-muted p-6">
+-            <List title="Expenses" rows={expenses} message="No expenses yet" />
+-          </div>
+-        </Section>
+-      </main>
+-    </div>
++    // The design's 64px around a 540px column. On a phone the sides get narrower, so the content fits.
++    <main className="flex min-h-svh flex-col items-center bg-muted px-4 py-16 text-foreground sm:px-16">
++      <div className="w-full max-w-135">{screen()}</div>
++    </main>
+   )
+ }
++
++export default function App() {
++  const path = useSyncExternalStore(subscribeToHash, () => window.location.hash)
++  return path === '#/components' ? <ComponentsDemo /> : <ExpensesApp path={path} />
++}
+diff --git a/src/components-demo.tsx b/src/components-demo.tsx
+new file mode 100644
+index 0000000..8db91a8
+--- /dev/null
++++ b/src/components-demo.tsx
+@@ -0,0 +1,109 @@
++import { useEffect, useState } from 'react'
++import { MoonIcon, SunIcon } from 'lucide-react'
++
++import { Badge } from '@/components/ui/badge'
++import { Button } from '@/components/ui/button'
++import { Card } from '@/components/ui/card'
++import { Checkbox } from '@/components/ui/checkbox'
++import { Dialog } from '@/components/ui/dialog'
++import { Input } from '@/components/ui/input'
++import { Select } from '@/components/ui/select'
++import { List } from '@/components/ui/list'
++
++const expenses = [
++  { id: '1', name: 'Burger', category: 'Food', amount: '₹ 900.00' },
++  { id: '2', name: 'Metro card', category: 'Travel', amount: '₹ 500.00' },
++  { id: '3', name: 'Electricity', category: 'Bills', amount: '₹ 2,340.00' },
++]
++
++function Section({ title, children }: { title: string; children: React.ReactNode }) {
++  return (
++    <section className="space-y-3">
++      <h2 className="text-sm font-medium text-muted-foreground">{title}</h2>
++      <div className="flex flex-wrap items-center gap-3">{children}</div>
++    </section>
++  )
++}
++
++export default function ComponentsDemo() {
++  const [dark, setDark] = useState(
++    () => window.matchMedia('(prefers-color-scheme: dark)').matches,
++  )
++
++  useEffect(() => {
++    document.documentElement.classList.toggle('dark', dark)
++  }, [dark])
++
++  return (
++    <div className="min-h-svh bg-background text-foreground">
++      <main className="mx-auto max-w-3xl space-y-10 px-6 py-12">
++        <header className="flex items-center justify-between">
++          <div>
++            <h1 className="text-3xl font-semibold">Agentic DS</h1>
++            <p className="text-sm text-muted-foreground">
++              One example of each component, using the Agentic DS tokens.
++            </p>
++          </div>
++          <Button
++            variant="icon"
++            aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
++            onClick={() => setDark((d) => !d)}
++          >
++            {dark ? <SunIcon /> : <MoonIcon />}
++          </Button>
++        </header>
++
++        <Section title="Button">
++          <Button>Primary</Button>
++          <Button variant="secondary">Secondary</Button>
++          <Button variant="danger">Delete</Button>
++        </Section>
++
++        <Section title="Input">
++          <Input label="Email" className="max-w-xs" placeholder="you@example.com" />
++        </Section>
++
++        <Section title="Select">
++          <Select label="Category" options={['Food', 'Travel', 'Bills', 'Shopping']} className="max-w-xs" />
++        </Section>
++
++        <Section title="Checkbox">
++          <label className="flex items-center gap-2 text-sm">
++            <Checkbox defaultChecked />
++            Accept terms and conditions
++          </label>
++        </Section>
++
++        <Section title="Badge">
++          <Badge>Default</Badge>
++          <Badge variant="secondary">Secondary</Badge>
++          <Badge variant="outline">Outline</Badge>
++          <Badge variant="destructive">Destructive</Badge>
++        </Section>
++
++        <Section title="Card">
++          <div className="w-full bg-muted p-6">
++            <Card>
++              <h3 className="text-base font-semibold">Profile</h3>
++              <p>Your name and currency, shown on your reports.</p>
++              <Button size="small">Save changes</Button>
++            </Card>
++          </div>
++        </Section>
++
++        <Section title="Dialog">
++          <Dialog trigger={<Button variant="secondary">Open dialog</Button>} title="Add expense">
++            <Input variant="amount" label="Amount" placeholder="0.00" />
++            <Input label="Note" placeholder="What was it for?" />
++          </Dialog>
++        </Section>
++
++        <Section title="List">
++          <div className="w-full bg-muted p-6">
++            <List title="Expenses" rows={expenses} message="No expenses yet" />
++          </div>
++        </Section>
++      </main>
++    </div>
++  )
++}
+diff --git a/src/lib/expenses.ts b/src/lib/expenses.ts
+new file mode 100644
+index 0000000..5d912d2
+--- /dev/null
++++ b/src/lib/expenses.ts
+@@ -0,0 +1,71 @@
++export type Expense = {
++  id: string
++  /** What it was for. Can be empty, then the category names the expense. */
++  note: string
++  category: string
++  /** In paise, so totals add up exactly. */
++  amount: number
++  /** `YYYY-MM-DD` */
++  date: string
++}
++
++export type Profile = { name: string; email: string }
++
++export const categories = ['Food', 'Travel', 'Bills', 'Shopping', 'Entertainment', 'Other']
++
++const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
++const rupees = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
++const monthName = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' })
++
++/** 90000 → "₹ 900.00" */
++export function formatAmount(paise: number) {
++  return `₹ ${rupees.format(paise / 100)}`
++}
++
++/** "1,250.50" → 125050. Undefined when it is not an amount above zero. */
++export function parseAmount(text: string) {
++  const plain = text.replace(/[,\s]/g, '')
++  if (!/^\d+(\.\d{1,2})?$/.test(plain)) return undefined
++  const paise = Math.round(Number(plain) * 100)
++  return paise > 0 && Number.isSafeInteger(paise) ? paise : undefined
++}
++
++export function toIsoDate(date: Date) {
++  const pad = (n: number, length: number) => String(n).padStart(length, '0')
++  return `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1, 2)}-${pad(date.getDate(), 2)}`
++}
++
++/** "2026-12-26" → "26 Dec" */
++export function formatDay(iso: string) {
++  const [, month, day] = iso.split('-').map(Number)
++  const name = months[month - 1]
++  return `${day} ${name[0].toUpperCase()}${name.slice(1)}`
++}
++
++/** "2026-12-26" → "26 Dec 2026" */
++export function formatDate(iso: string) {
++  return `${formatDay(iso)} ${iso.slice(0, 4)}`
++}
++
++/** "2026-12" → "December 2026" */
++export function formatMonth(month: string) {
++  const [year, number] = month.split('-').map(Number)
++  return monthName.format(new Date(year, number - 1, 1))
++}
++
++/** Reads "26 Dec 2026", "26 December 2026" and "26/12/2026". Undefined when it is not a real date. */
++export function parseDate(text: string) {
++  const match = /^(\d{1,2})[\s/-]+([a-z]+|\d{1,2})[\s/-]+(\d{4})$/i.exec(text.trim())
++  if (!match) return undefined
++  const [, day, monthText, year] = match
++  const word = monthText.toLowerCase()
++  const month = /^\d/.test(word)
++    ? Number(word) - 1
++    : word.length >= 3
++      ? months.findIndex((name) => word.startsWith(name))
++      : -1
++  const date = new Date(Number(year), month, Number(day))
++  const isReal =
++    date.getFullYear() === Number(year) && date.getMonth() === month && date.getDate() === Number(day)
++  return isReal ? toIsoDate(date) : undefined
++}
+diff --git a/src/lib/use-account.ts b/src/lib/use-account.ts
+new file mode 100644
+index 0000000..c38a654
+--- /dev/null
++++ b/src/lib/use-account.ts
+@@ -0,0 +1,78 @@
++import { useEffect, useState } from 'react'
++
++import { toIsoDate, type Expense, type Profile } from '@/lib/expenses'
++
++type Account = { profile: Profile; expenses: Expense[] }
++
++const storageKey = 'agentic-ds-account'
++
++const emptyAccount: Account = { profile: { name: '', email: '' }, expenses: [] }
++
++/** Shown the first time the app opens, so there is something to look at. Replace with real data. */
++function sampleAccount(): Account {
++  const samples: [daysAgo: number, note: string, category: string, rupees: number][] = [
++    [0, 'Burger', 'Food', 900],
++    [2, 'Metro card', 'Travel', 500],
++    [5, 'Electricity', 'Bills', 2340],
++    [9, 'Running shoes', 'Shopping', 4999],
++    [14, 'Movie tickets', 'Entertainment', 780],
++    [33, 'Groceries', 'Food', 1860],
++    [38, 'Phone recharge', 'Bills', 349],
++    [47, 'Coffee beans', 'Food', 650],
++    [64, 'Train to Pune', 'Travel', 1120],
++    [71, 'Electricity', 'Bills', 2105],
++  ]
++  return {
++    ...emptyAccount,
++    expenses: samples.map(([daysAgo, note, category, rupees], index) => {
++      const date = new Date()
++      date.setDate(date.getDate() - daysAgo)
++      return { id: `sample-${index}`, note, category, amount: rupees * 100, date: toIsoDate(date) }
++    }),
++  }
++}
++
++/** Null after the account is deleted. */
++function load(): Account | null {
++  const saved = localStorage.getItem(storageKey)
++  if (saved === null) return sampleAccount()
++  try {
++    return JSON.parse(saved)
++  } catch {
++    return emptyAccount
++  }
++}
++
++/** The account, kept in this browser. Swap this hook to use a server instead. */
++export function useAccount() {
++  const [account, setAccount] = useState(load)
++
++  // Keeps other open tabs up to date, so they don't save over each other.
++  useEffect(() => {
++    const reload = () => setAccount(load())
++    window.addEventListener('storage', reload)
++    return () => window.removeEventListener('storage', reload)
++  }, [])
++
++  function save(next: Account | null) {
++    localStorage.setItem(storageKey, JSON.stringify(next))
++    setAccount(next)
++  }
++
++  return {
++    account,
++    addExpense: (expense: Omit<Expense, 'id'>) => {
++      if (!account) return
++      const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`
++      save({ ...account, expenses: [...account.expenses, { ...expense, id }] })
++    },
++    deleteExpense: (id: string) => {
++      if (account) save({ ...account, expenses: account.expenses.filter((expense) => expense.id !== id) })
++    },
++    saveProfile: (profile: Profile) => {
++      if (account) save({ ...account, profile })
++    },
++    deleteAccount: () => save(null),
++    createAccount: () => save(emptyAccount),
++  }
++}
+diff --git a/src/screens/account-deleted-screen.stories.tsx b/src/screens/account-deleted-screen.stories.tsx
+new file mode 100644
+index 0000000..6d50c97
+--- /dev/null
++++ b/src/screens/account-deleted-screen.stories.tsx
+@@ -0,0 +1,27 @@
++import { expect, fn } from 'storybook/test';
++
++import preview from '../../.storybook/preview';
++import { AccountDeletedScreen } from './account-deleted-screen';
++
++const meta = preview.meta({
++  component: AccountDeletedScreen,
++  tags: ['autodocs'],
++  decorators: [
++    (Story) => (
++      <div data-surface="subtle" className="w-135 max-w-[calc(100vw-4rem)]">
++        <Story />
++      </div>
++    ),
++  ],
++  parameters: { layout: 'centered' },
++  args: { onCreateAccount: fn() },
++});
++
++/** Shows right after the account is deleted. */
++export const Default = meta.story({
++  play: async ({ args, canvas, userEvent, viewMode }) => {
++    if (viewMode === 'docs') return;
++    await userEvent.click(canvas.getByRole('button', { name: 'Create new account' }));
++    await expect(args.onCreateAccount).toHaveBeenCalledOnce();
++  },
++});
+diff --git a/src/screens/account-deleted-screen.tsx b/src/screens/account-deleted-screen.tsx
+new file mode 100644
+index 0000000..70aa2d5
+--- /dev/null
++++ b/src/screens/account-deleted-screen.tsx
+@@ -0,0 +1,18 @@
++import { Button } from '@/components/ui/button'
++import { Card } from '@/components/ui/card'
++
++type AccountDeletedScreenProps = {
++  /** Called to start again with an empty account. */
++  onCreateAccount: () => void
++}
++
++/** What is left after the account is deleted. */
++export function AccountDeletedScreen({ onCreateAccount }: AccountDeletedScreenProps) {
++  return (
++    <Card>
++      <h1 className="text-xl font-semibold">Account deleted</h1>
++      <p>Your profile and all your expenses are gone.</p>
++      <Button onClick={onCreateAccount}>Create new account</Button>
++    </Card>
++  )
++}
+diff --git a/src/screens/add-expense.stories.tsx b/src/screens/add-expense.stories.tsx
+new file mode 100644
+index 0000000..f030918
+--- /dev/null
++++ b/src/screens/add-expense.stories.tsx
+@@ -0,0 +1,63 @@
++import { expect, fn, screen, waitFor, within } from 'storybook/test';
++
++import preview from '../../.storybook/preview';
++import { AddExpense } from './add-expense';
++
++const meta = preview.meta({
++  component: AddExpense,
++  tags: ['autodocs'],
++  args: { today: new Date(2026, 11, 26), onAdd: fn() },
++  parameters: { layout: 'centered' },
++});
++
++/** Save is disabled until something is filled in. */
++export const EmptyForm = meta.story({
++  play: async ({ canvas, userEvent, viewMode }) => {
++    if (viewMode === 'docs') return;
++    await userEvent.click(canvas.getByRole('button', { name: 'Add expense' }));
++    const dialog = within(await screen.findByRole('dialog', { name: 'Add expense' }));
++    await expect(dialog.getByRole('textbox', { name: 'Date' })).toHaveValue('26 Dec 2026');
++    await expect(dialog.getByRole('button', { name: 'Save' })).toBeDisabled();
++  },
++});
++
++/** Saving with something missing or wrong shows an error on each of those fields. */
++export const WithErrors = meta.story({
++  play: async ({ args, canvas, userEvent, viewMode }) => {
++    if (viewMode === 'docs') return;
++    await userEvent.click(canvas.getByRole('button', { name: 'Add expense' }));
++    const dialog = within(await screen.findByRole('dialog', { name: 'Add expense' }));
++    await userEvent.type(dialog.getByRole('textbox', { name: 'Amount' }), '0');
++    const date = dialog.getByRole('textbox', { name: 'Date' });
++    await userEvent.clear(date);
++    await userEvent.type(date, '31 Feb 2026');
++    await userEvent.click(dialog.getByRole('button', { name: 'Save' }));
++
++    await expect(dialog.getByText(/Enter an amount above zero/)).toBeVisible();
++    await expect(dialog.getByText('Choose a category')).toBeVisible();
++    await expect(dialog.getByText(/Enter a date/)).toBeVisible();
++    await expect(args.onAdd).not.toHaveBeenCalled();
++  },
++});
++
++/** A complete form saves and closes. */
++export const Saves = meta.story({
++  play: async ({ args, canvas, userEvent, viewMode }) => {
++    if (viewMode === 'docs') return;
++    await userEvent.click(canvas.getByRole('button', { name: 'Add expense' }));
++    const dialog = within(await screen.findByRole('dialog', { name: 'Add expense' }));
++    await userEvent.type(dialog.getByRole('textbox', { name: 'Amount' }), '1,250.50');
++    await userEvent.click(dialog.getByRole('combobox', { name: 'Category' }));
++    await userEvent.click(await screen.findByRole('option', { name: 'Food' }));
++    await userEvent.type(dialog.getByRole('textbox', { name: 'Note' }), 'Dinner');
++    await userEvent.click(dialog.getByRole('button', { name: 'Save' }));
++
++    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
++    await expect(args.onAdd).toHaveBeenCalledWith({
++      amount: 125050,
++      category: 'Food',
++      date: '2026-12-26',
++      note: 'Dinner',
++    });
++  },
++});
+diff --git a/src/screens/add-expense.tsx b/src/screens/add-expense.tsx
+new file mode 100644
+index 0000000..7abcec0
+--- /dev/null
++++ b/src/screens/add-expense.tsx
+@@ -0,0 +1,83 @@
++import { useState } from 'react'
++
++import { Button } from '@/components/ui/button'
++import { Dialog } from '@/components/ui/dialog'
++import { Input } from '@/components/ui/input'
++import { Select } from '@/components/ui/select'
++import { categories, formatDate, parseAmount, parseDate, toIsoDate, type Expense } from '@/lib/expenses'
++
++type AddExpenseProps = {
++  /** The date the form starts with. */
++  today?: Date
++  /** Called with the new expense when the form is saved without errors. */
++  onAdd: (expense: Omit<Expense, 'id'>) => void
++}
++
++/** The "Add expense" button and its form. The date starts as today, and the note is optional. */
++export function AddExpense({ today, onAdd }: AddExpenseProps) {
++  const emptyForm = () => ({
++    amount: '',
++    category: '',
++    date: formatDate(toIsoDate(today ?? new Date())),
++    note: '',
++  })
++  const [form, setForm] = useState(emptyForm)
++  const [showErrors, setShowErrors] = useState(false)
++
++  const change = (field: keyof typeof form) => (value: string) =>
++    setForm((current) => ({ ...current, [field]: value }))
++
++  const amount = parseAmount(form.amount)
++  const date = parseDate(form.date)
++
++  function save() {
++    if (!amount || !form.category || !date) {
++      setShowErrors(true)
++      return false
++    }
++    onAdd({ amount, category: form.category, date, note: form.note.trim() })
++  }
++
++  return (
++    <Dialog
++      trigger={<Button>Add expense</Button>}
++      title="Add expense"
++      // The date fills itself in, so it doesn't count as something the person entered.
++      saveDisabled={!form.amount.trim() && !form.category && !form.note.trim()}
++      onSave={save}
++      onOpenChange={() => {
++        setForm(emptyForm())
++        setShowErrors(false)
++      }}
++    >
++      <Input
++        variant="amount"
++        label="Amount"
++        placeholder="0.00"
++        value={form.amount}
++        onChange={(event) => change('amount')(event.target.value)}
++        error={showErrors && !amount ? 'Enter an amount above zero, such as 250.00' : undefined}
++      />
++      <Select
++        label="Category"
++        options={categories}
++        value={form.category}
++        onValueChange={change('category')}
++        error={showErrors && !form.category ? 'Choose a category' : undefined}
++      />
++      <Input
++        label="Date"
++        placeholder="26 Dec 2026"
++        value={form.date}
++        onChange={(event) => change('date')(event.target.value)}
++        error={showErrors && !date ? 'Enter a date, such as 26 Dec 2026' : undefined}
++      />
++      <Input
++        label="Note"
++        placeholder="What was it for?"
++        value={form.note}
++        onChange={(event) => change('note')(event.target.value)}
++      />
++    </Dialog>
++  )
++}
+diff --git a/src/screens/expenses-screen.stories.tsx b/src/screens/expenses-screen.stories.tsx
+new file mode 100644
+index 0000000..f884bd9
+--- /dev/null
++++ b/src/screens/expenses-screen.stories.tsx
+@@ -0,0 +1,113 @@
++import type { ComponentProps } from 'react';
++import { useState } from 'react';
++import { expect, fn, screen, waitFor, within } from 'storybook/test';
++
++import preview from '../../.storybook/preview';
++import { ExpensesScreen } from './expenses-screen';
++
++/** Keeps the expenses, the way the app does. */
++function WithState({ expenses: initial, onAdd, onDelete, ...props }: ComponentProps<typeof ExpensesScreen>) {
++  const [expenses, setExpenses] = useState(initial);
++  return (
++    <ExpensesScreen
++      {...props}
++      expenses={expenses}
++      onAdd={(expense) => {
++        onAdd(expense);
++        setExpenses([...expenses, { ...expense, id: `new-${expenses.length}` }]);
++      }}
++      onDelete={(id) => {
++        onDelete(id);
++        setExpenses(expenses.filter((expense) => expense.id !== id));
++      }}
++    />
++  );
++}
++
++const meta = preview.meta({
++  component: ExpensesScreen,
++  tags: ['autodocs'],
++  decorators: [
++    (Story) => (
++      <div data-surface="subtle" className="w-135 max-w-[calc(100vw-4rem)]">
++        <Story />
++      </div>
++    ),
++  ],
++  parameters: { layout: 'centered' },
++  args: {
++    today: new Date(2026, 11, 26),
++    expenses: [
++      { id: '1', note: 'Burger', category: 'Food', amount: 90000, date: '2026-12-26' },
++      { id: '2', note: 'Metro card', category: 'Travel', amount: 50000, date: '2026-12-20' },
++      { id: '3', note: '', category: 'Bills', amount: 234000, date: '2026-12-05' },
++      { id: '4', note: 'Groceries', category: 'Food', amount: 186000, date: '2026-11-18' },
++    ],
++    onAdd: fn(),
++    onDelete: fn(),
++  },
++  render: (args) => <WithState {...args} />,
++});
++
++/** The current month, newest first. An expense without a note goes by its category. */
++export const WithExpenses = meta.story({
++  play: async ({ canvas }) => {
++    await expect(canvas.getAllByRole('listitem')).toHaveLength(3);
++    await expect(canvas.getByText('₹ 3,740.00')).toBeVisible();
++  },
++});
++
++/** Nothing has been added yet. */
++export const Empty = meta.story({
++  args: { expenses: [] },
++  play: async ({ canvas }) => {
++    await expect(canvas.getByText('No expenses in December 2026')).toBeVisible();
++    await expect(canvas.getByText('₹ 0.00')).toBeVisible();
++  },
++});
++
++/** Choosing another month changes both the list and the total. */
++export const ChangeMonth = meta.story({
++  play: async ({ canvas, userEvent, viewMode }) => {
++    if (viewMode === 'docs') return;
++    await userEvent.click(canvas.getByRole('combobox', { name: 'Month' }));
++    await userEvent.click(await screen.findByRole('option', { name: 'November 2026' }));
++    await expect(await canvas.findByRole('heading', { name: 'November 2026' })).toBeVisible();
++    await expect(canvas.getAllByRole('listitem')).toHaveLength(1);
++    await expect(canvas.getByText('Total spent').parentElement).toHaveTextContent('₹ 1,860.00');
++  },
++});
++
++/** Deleting asks first, then the total goes down. */
++export const DeleteExpense = meta.story({
++  play: async ({ args, canvas, userEvent, viewMode }) => {
++    if (viewMode === 'docs') return;
++    await userEvent.click(canvas.getByRole('button', { name: 'Remove Metro card' }));
++    const dialog = await screen.findByRole('dialog', { name: 'Delete expense?' });
++    await expect(args.onDelete).not.toHaveBeenCalled();
++    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
++
++    await waitFor(() => expect(canvas.getAllByRole('listitem')).toHaveLength(2));
++    await expect(args.onDelete).toHaveBeenCalledWith('2');
++    await expect(canvas.getByText('₹ 3,240.00')).toBeVisible();
++  },
++});
++
++/** Adding an expense from another month goes to that month, so it is always in view. */
++export const AddToAnotherMonth = meta.story({
++  play: async ({ canvas, userEvent, viewMode }) => {
++    if (viewMode === 'docs') return;
++    await userEvent.click(canvas.getByRole('button', { name: 'Add expense' }));
++    const dialog = within(await screen.findByRole('dialog', { name: 'Add expense' }));
++    await userEvent.type(dialog.getByRole('textbox', { name: 'Amount' }), '300');
++    await userEvent.click(dialog.getByRole('combobox', { name: 'Category' }));
++    await userEvent.click(await screen.findByRole('option', { name: 'Travel' }));
++    const date = dialog.getByRole('textbox', { name: 'Date' });
++    await userEvent.clear(date);
++    await userEvent.type(date, '3 Oct 2026');
++    await userEvent.click(dialog.getByRole('button', { name: 'Save' }));
++
++    await expect(await canvas.findByRole('heading', { name: 'October 2026' })).toBeVisible();
++    await expect(canvas.getAllByRole('listitem')).toHaveLength(1);
++  },
++});
+diff --git a/src/screens/expenses-screen.tsx b/src/screens/expenses-screen.tsx
+new file mode 100644
+index 0000000..3ab2ad6
+--- /dev/null
++++ b/src/screens/expenses-screen.tsx
+@@ -0,0 +1,105 @@
++import { useState } from 'react'
++
++import { Button } from '@/components/ui/button'
++import { Card } from '@/components/ui/card'
++import { Dialog } from '@/components/ui/dialog'
++import { List } from '@/components/ui/list'
++import { Select } from '@/components/ui/select'
++import { formatAmount, formatDay, formatMonth, toIsoDate, type Expense } from '@/lib/expenses'
++import { AddExpense } from '@/screens/add-expense'
++
++type ExpensesScreenProps = {
++  /** Every expense, from all months, in any order. */
++  expenses: Expense[]
++  /** Decides which month shows first. */
++  today?: Date
++  /** Called with the new expense. The screen then shows its month. */
++  onAdd: (expense: Omit<Expense, 'id'>) => void
++  /** Called with the expense's id, after the person confirms. */
++  onDelete: (id: string) => void
++}
++
++const nameOf = (expense: Expense) => expense.note || expense.category
++
++// @elyx Design work/Agentic DS/screens/expense-list.elyx
++/** One month of expenses with its total. Starts on the current month. */
++export function ExpensesScreen({ expenses, today, onAdd, onDelete }: ExpensesScreenProps) {
++  const [currentMonth] = useState(() => toIsoDate(today ?? new Date()).slice(0, 7))
++  const [month, setMonth] = useState(currentMonth)
++  const [deleting, setDeleting] = useState<Expense>()
++
++  // Newest first. The chosen month stays, also after its last expense is deleted.
++  const months = [...new Set([currentMonth, month, ...expenses.map((expense) => expense.date.slice(0, 7))])]
++    .sort()
++    .reverse()
++  const shown = expenses
++    .filter((expense) => expense.date.startsWith(month))
++    .sort((a, b) => b.date.localeCompare(a.date))
++  const total = shown.reduce((sum, expense) => sum + expense.amount, 0)
++
++  return (
++    <div className="flex w-full flex-col gap-6">
++      <header className="flex flex-wrap items-center justify-between gap-4">
++        <h1 className="text-3xl font-semibold">Expenses</h1>
++        <div className="flex items-center gap-2">
++          <Button variant="secondary" asChild>
++            <a href="#/settings">Settings</a>
++          </Button>
++          <AddExpense
++            today={today}
++            onAdd={(expense) => {
++              onAdd(expense)
++              setMonth(expense.date.slice(0, 7))
++            }}
++          />
++        </div>
++      </header>
++
++      <Card className="flex-row flex-wrap justify-between">
++        <div className="flex flex-col gap-1">
++          <p className="font-medium text-muted-foreground">Total spent</p>
++          <p className="text-4xl font-light">{formatAmount(total)}</p>
++        </div>
++        <Select
++          label="Month"
++          hideLabel
++          size="small"
++          options={months.map(formatMonth)}
++          value={formatMonth(month)}
++          onValueChange={(name) => setMonth(months.find((option) => formatMonth(option) === name) ?? month)}
++          className="w-fit"
++        />
++      </Card>
++
++      <List
++        title={formatMonth(month)}
++        rows={shown.map((expense) => ({
++          id: expense.id,
++          name: nameOf(expense),
++          category: expense.note ? `${expense.category} · ${formatDay(expense.date)}` : formatDay(expense.date),
++          amount: formatAmount(expense.amount),
++        }))}
++        onRemove={(row) => setDeleting(expenses.find((expense) => expense.id === row.id))}
++        message={`No expenses in ${formatMonth(month)}`}
++        hint="Expenses you add will show here"
++      />
++
++      <Dialog
++        open={Boolean(deleting)}
++        onOpenChange={(open) => !open && setDeleting(undefined)}
++        title="Delete expense?"
++        save="Delete"
++        danger
++        onSave={() => {
++          if (deleting) onDelete(deleting.id)
++        }}
++      >
++        {deleting && (
++          <p>
++            This removes “{nameOf(deleting)}” ({formatAmount(deleting.amount)}) from your expenses. You can’t undo it.
++          </p>
++        )}
++      </Dialog>
++    </div>
++  )
++}
+diff --git a/src/screens/settings-screen.stories.tsx b/src/screens/settings-screen.stories.tsx
+new file mode 100644
+index 0000000..d33249c
+--- /dev/null
++++ b/src/screens/settings-screen.stories.tsx
+@@ -0,0 +1,93 @@
++import type { ComponentProps } from 'react';
++import { useState } from 'react';
++import { expect, fn, screen, within } from 'storybook/test';
++
++import preview from '../../.storybook/preview';
++import { SettingsScreen } from './settings-screen';
++
++/** Keeps the profile, the way the app does. */
++function WithState({ profile: initial, onSaveProfile, ...props }: ComponentProps<typeof SettingsScreen>) {
++  const [profile, setProfile] = useState(initial);
++  return (
++    <SettingsScreen
++      {...props}
++      profile={profile}
++      onSaveProfile={(next) => {
++        onSaveProfile(next);
++        setProfile(next);
++      }}
++    />
++  );
++}
++
++const meta = preview.meta({
++  component: SettingsScreen,
++  tags: ['autodocs'],
++  decorators: [
++    (Story) => (
++      <div data-surface="subtle" className="w-135 max-w-[calc(100vw-4rem)]">
++        <Story />
++      </div>
++    ),
++  ],
++  parameters: { layout: 'centered' },
++  args: {
++    profile: { name: 'Asha Rao', email: 'asha@example.com' },
++    onSaveProfile: fn(),
++    onDeleteAccount: fn(),
++  },
++  render: (args) => <WithState {...args} />,
++});
++
++/** Save is disabled until something changes. */
++export const Filled = meta.story({
++  play: async ({ canvas }) => {
++    await expect(canvas.getByRole('button', { name: 'Save changes' })).toBeDisabled();
++  },
++});
++
++/** A new account, with no profile yet. */
++export const Empty = meta.story({
++  args: { profile: { name: '', email: '' } },
++  play: async ({ canvas }) => {
++    await expect(canvas.getByRole('button', { name: 'Save changes' })).toBeDisabled();
++  },
++});
++
++/** Saving a change confirms it next to the button. */
++export const SaveProfile = meta.story({
++  play: async ({ args, canvas, userEvent, viewMode }) => {
++    if (viewMode === 'docs') return;
++    const name = canvas.getByRole('textbox', { name: 'Name' });
++    await userEvent.clear(name);
++    await userEvent.type(name, 'Asha Iyer');
++    await userEvent.click(canvas.getByRole('button', { name: 'Save changes' }));
++    await expect(await canvas.findByText('Changes saved')).toBeVisible();
++    await expect(args.onSaveProfile).toHaveBeenCalledWith({ name: 'Asha Iyer', email: 'asha@example.com' });
++  },
++});
++
++/** Saving with something missing or wrong shows an error on each of those fields. */
++export const WithErrors = meta.story({
++  args: { profile: { name: '', email: '' } },
++  play: async ({ args, canvas, userEvent, viewMode }) => {
++    if (viewMode === 'docs') return;
++    await userEvent.type(canvas.getByRole('textbox', { name: 'Email' }), 'asha');
++    await userEvent.click(canvas.getByRole('button', { name: 'Save changes' }));
++    await expect(await canvas.findByText('Enter your name')).toBeVisible();
++    await expect(canvas.getByText(/Enter an email/)).toBeVisible();
++    await expect(args.onSaveProfile).not.toHaveBeenCalled();
++  },
++});
++
++/** Deleting the account asks first. */
++export const DeleteAccount = meta.story({
++  play: async ({ args, canvas, userEvent, viewMode }) => {
++    if (viewMode === 'docs') return;
++    await userEvent.click(canvas.getByRole('button', { name: 'Delete account' }));
++    const dialog = await screen.findByRole('dialog', { name: 'Delete account?' });
++    await expect(args.onDeleteAccount).not.toHaveBeenCalled();
++    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete account' }));
++    await expect(args.onDeleteAccount).toHaveBeenCalledOnce();
++  },
++});
+diff --git a/src/screens/settings-screen.tsx b/src/screens/settings-screen.tsx
+new file mode 100644
+index 0000000..d46ba9a
+--- /dev/null
++++ b/src/screens/settings-screen.tsx
+@@ -0,0 +1,101 @@
++import { useState } from 'react'
++
++import { Button } from '@/components/ui/button'
++import { Card } from '@/components/ui/card'
++import { Dialog } from '@/components/ui/dialog'
++import { Input } from '@/components/ui/input'
++import type { Profile } from '@/lib/expenses'
++
++type SettingsScreenProps = {
++  /** The saved profile. */
++  profile: Profile
++  /** Called with the new profile when it is saved without errors. */
++  onSaveProfile: (profile: Profile) => void
++  /** Called after the person confirms. */
++  onDeleteAccount: () => void
++}
++
++/** The person's profile, and a way to delete the account. */
++export function SettingsScreen({ profile, onSaveProfile, onDeleteAccount }: SettingsScreenProps) {
++  const [form, setForm] = useState(profile)
++  const [showErrors, setShowErrors] = useState(false)
++  const [saved, setSaved] = useState(false)
++
++  const name = form.name.trim()
++  const email = form.email.trim()
++  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
++  const isEmpty = !name && !email
++  const isUnchanged = name === profile.name && email === profile.email
++
++  function change(field: keyof Profile, value: string) {
++    setForm((current) => ({ ...current, [field]: value }))
++    setSaved(false)
++  }
++
++  function save(event: React.FormEvent) {
++    event.preventDefault()
++    if (isEmpty || isUnchanged) return
++    const isValid = Boolean(name) && isEmailValid
++    setShowErrors(!isValid)
++    if (!isValid) return
++    onSaveProfile({ name, email })
++    setForm({ name, email })
++    setSaved(true)
++  }
++
++  return (
++    <div className="flex w-full flex-col gap-6">
++      <header className="flex flex-wrap items-center justify-between gap-4">
++        <h1 className="text-3xl font-semibold">Settings</h1>
++        <Button variant="secondary" asChild>
++          <a href="#/">Back to expenses</a>
++        </Button>
++      </header>
++
++      <Card>
++        <h2 className="text-base font-semibold">Profile</h2>
++        {/* `contents` keeps the form out of the layout, so the card spaces the fields. */}
++        <form className="contents" noValidate onSubmit={save}>
++          <Input
++            label="Name"
++            autoComplete="name"
++            value={form.name}
++            onChange={(event) => change('name', event.target.value)}
++            error={showErrors && !name ? 'Enter your name' : undefined}
++          />
++          <Input
++            label="Email"
++            inputMode="email"
++            autoComplete="email"
++            placeholder="you@example.com"
++            value={form.email}
++            onChange={(event) => change('email', event.target.value)}
++            error={showErrors && !isEmailValid ? 'Enter an email, such as you@example.com' : undefined}
++          />
++          <div className="flex items-center gap-4">
++            <Button type="submit" disabled={isEmpty || isUnchanged}>
++              Save changes
++            </Button>
++            <p role="status" className="text-muted-foreground">
++              {saved && 'Changes saved'}
++            </p>
++          </div>
++        </form>
++      </Card>
++
++      <Card>
++        <h2 className="text-base font-semibold">Delete account</h2>
++        <p>This deletes your profile and all your expenses, from every month.</p>
++        <Dialog
++          trigger={<Button variant="danger">Delete account</Button>}
++          title="Delete account?"
++          save="Delete account"
++          danger
++          onSave={onDeleteAccount}
++        >
++          <p>This deletes your profile and all your expenses. You can’t undo it.</p>
++        </Dialog>
++      </Card>
++    </div>
++  )
++}

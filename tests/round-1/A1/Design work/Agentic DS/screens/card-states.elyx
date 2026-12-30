@@ -1,0 +1,268 @@
+import "tokens/radius.elyx" as radius
+import "tokens/colors.elyx" as colors
+import "resources/fonts/textstyles.elyx" as textstyles
+import "tokens/spacings.elyx" as spacings
+import "controls/input.elyx" as input
+import "controls/button.elyx" as button
+import "controls/select.elyx" as select
+import "controls/card.elyx" as card
+
+@with-context(appearance)
+light-sheet = frame {
+  left: 0px,
+  top: 0px,
+  width: 620px,
+  height: 640px,
+  fill: colors.Background.subtle,
+  corner-radius: radius.Radius.r2,
+  overflow: .clip,
+  children: [title, head-row, card-row, head-stack, card-stack],
+
+  title = text : textstyles.heading-medium-emphasis {
+    left: 40px,
+    top: 32px,
+    contents: "Card, light"
+  }
+
+  head-row = text : textstyles.body-small {
+    left: 40px,
+    top: 84px,
+    contents: "Content in a row",
+    fill[0].color: colors.Text.secondary
+  }
+
+  card-row = frame : card.card {
+    left: 40px,
+    top: 112px,
+    layout.stack.direction: .row,
+    layout.stack.justify-content: .space-between,
+    overrides: [insert(total, after = .nil), insert(period, after = total)],
+
+    total = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: spacings.spacings.s1}},
+      children: [total-label, total-amount],
+
+      total-label = text : textstyles.body-medium-emphasis {
+        contents: "Total spent",
+        fill[0].color: colors.Text.secondary
+      }
+
+      total-amount = text : textstyles.heading-xlarge {
+        contents: "₹ 78,000.00"
+      }
+    }
+
+    period = frame : select.select-small-filled {
+      left: 431px,
+      top: 24px,
+      width: 85px,
+      height: 26px,
+      overrides: [
+        remove(input.input.help),
+        remove(select.select-small.label)
+      ],
+
+      field {
+        value {
+          contents: "All time"
+        }
+      }
+    }
+  }
+
+  head-stack = text : textstyles.body-small {
+    left: 40px,
+    top: 258px,
+    contents: "Content in a column",
+    fill[0].color: colors.Text.secondary
+  }
+
+  card-stack = frame : card.card {
+    left: 40px,
+    top: 286px,
+    overrides: [
+      insert(heading, after = .nil),
+      insert(name, after = heading),
+      insert(currency, after = name),
+      insert(save, after = currency)
+    ],
+
+    heading = text : textstyles.heading-small-emphasis {
+      contents: "Profile"
+    }
+
+    name = frame : input.input-filled {
+      width: 100%,
+
+      label {
+        contents: "Name"
+      }
+
+      field {
+        value {
+          contents: "Asha Rao"
+        }
+      }
+
+      help {
+        contents: "Shown on your reports"
+      }
+    }
+
+    currency = frame : select.select-filled {
+      width: 100%,
+
+      label {
+        contents: "Currency"
+      }
+
+      field {
+        value {
+          contents: "Indian rupee (₹)"
+        }
+      }
+
+      help {
+        contents: "Used for new expenses"
+      }
+    }
+
+    save = frame : button.button-primary {
+      label {
+        contents: "Save changes"
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+dark-sheet = frame {
+  left: 660px,
+  top: 0px,
+  width: 620px,
+  height: 640px,
+  fill: colors.Background.subtle,
+  corner-radius: radius.Radius.r2,
+  overflow: .clip,
+  children: [title, head-row, card-row, head-stack, card-stack],
+
+  title = text : textstyles.heading-medium-emphasis {
+    left: 40px,
+    top: 32px,
+    contents: "Card, dark"
+  }
+
+  head-row = text : textstyles.body-small {
+    left: 40px,
+    top: 84px,
+    contents: "Content in a row",
+    fill[0].color: colors.Text.secondary
+  }
+
+  card-row = frame : card.card {
+    left: 40px,
+    top: 112px,
+    layout.stack.direction: .row,
+    layout.stack.justify-content: .space-between,
+    overrides: [insert(total, after = .nil), insert(period, after = total)],
+
+    total = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: spacings.spacings.s1}},
+      children: [total-label, total-amount],
+
+      total-label = text : textstyles.body-medium-emphasis {
+        contents: "Total spent",
+        fill[0].color: colors.Text.secondary
+      }
+
+      total-amount = text : textstyles.heading-xlarge {
+        contents: "₹ 78,000.00"
+      }
+    }
+  }
+
+  head-stack = text : textstyles.body-small {
+    left: 40px,
+    top: 258px,
+    contents: "Content in a column",
+    fill[0].color: colors.Text.secondary
+  }
+
+  card-stack = frame : card.card {
+    left: 40px,
+    top: 286px,
+    overrides: [
+      insert(heading, after = .nil),
+      insert(name, after = heading),
+      insert(currency, after = name),
+      insert(save, after = currency)
+    ],
+
+    heading = text : textstyles.heading-small-emphasis {
+      contents: "Profile"
+    }
+
+    name = frame : input.input-filled {
+      width: 100%,
+
+      label {
+        contents: "Name"
+      }
+
+      field {
+        value {
+          contents: "Asha Rao"
+        }
+      }
+
+      help {
+        contents: "Shown on your reports"
+      }
+    }
+
+    currency = frame : select.select-filled {
+      width: 100%,
+
+      label {
+        contents: "Currency"
+      }
+
+      field {
+        value {
+          contents: "Indian rupee (₹)"
+        }
+      }
+
+      help {
+        contents: "Used for new expenses"
+      }
+    }
+
+    save = frame : button.button-primary {
+      label {
+        contents: "Save changes"
+      }
+    }
+  }
+
+  period = frame : select.select-small-filled {
+    left: 431px,
+    top: 24px,
+    width: 85px,
+    height: 26px,
+    overrides: [
+      remove(input.input.help),
+      remove(select.select-small.label)
+    ],
+
+    field {
+      value {
+        contents: "All time"
+      }
+    }
+  }
+}

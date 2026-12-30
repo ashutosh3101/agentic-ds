@@ -1,0 +1,14 @@
+import "tokens/radius.elyx" as radius
+import "tokens/colors.elyx" as colors
+import "tokens/spacings.elyx" as spacings
+
+export card = frame {
+  left: 0px,
+  top: 0px,
+  width: 540px,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: spacings.spacings.s4}},
+  fill: colors.Background.surface,
+  corner-radius: radius.Radius.r3,
+  padding: spacings.spacings.s5
+}

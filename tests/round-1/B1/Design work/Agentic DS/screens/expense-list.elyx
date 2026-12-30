@@ -1,0 +1,235 @@
+import "tokens/colors.elyx" as colors
+import "tokens/spacings.elyx" as spacings
+import "resources/fonts/textstyles.elyx" as textstyles
+import "controls/button.elyx" as button
+import "controls/list.elyx" as list
+
+@with-context(appearance)
+expense-list-light = frame {
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 900px,
+  layout: {stack: {direction: .column, align-items: .center}},
+  fill: colors.Background.subtle,
+  overflow: .clip,
+  padding: spacings.spacings.s8,
+  children: page,
+
+  page = frame {
+    width: 540px,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: spacings.spacings.s5}},
+    children: [page-header, expenses],
+
+    page-header = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          justify-content: .space-between,
+          align-items: .center,
+          item-gap: spacings.spacings.s4
+        }
+      },
+      children: [page-title, add-expense],
+
+      page-title = text : textstyles.heading-large-emphasis {
+        contents: "Expenses"
+      }
+
+      add-expense = frame : button.button-primary {
+        label {
+          contents: "Add expense"
+        }
+      }
+    }
+
+    expenses = frame : list.list {
+      width: 100%,
+
+      header {
+        title {
+          contents: "All expenses"
+        }
+      }
+
+      rows {
+        overrides: [
+          insert(row-6, after = list.list.rows.row-4),
+          insert(row-7, after = row-6),
+          insert(row-8, after = row-7)
+        ]
+      }
+
+      row-6 = frame : list.list-row {
+        width: 100%,
+
+        details {
+          name {
+            contents: "Movie tickets"
+          }
+
+          category {
+            contents: "Entertainment"
+          }
+        }
+
+        amount {
+          contents: "₹ 780.00"
+        }
+      }
+
+      row-7 = frame : list.list-row {
+        width: 100%,
+
+        details {
+          name {
+            contents: "Groceries"
+          }
+
+          category {
+            contents: "Food"
+          }
+        }
+
+        amount {
+          contents: "₹ 1,860.00"
+        }
+      }
+
+      row-8 = frame : list.list-row {
+        width: 100%,
+
+        details {
+          name {
+            contents: "Phone recharge"
+          }
+
+          category {
+            contents: "Bills"
+          }
+        }
+
+        amount {
+          contents: "₹ 349.00"
+        }
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+expense-list-dark = frame {
+  left: 1520px,
+  top: 0px,
+  width: 1440px,
+  height: 900px,
+  layout: {stack: {direction: .column, align-items: .center}},
+  fill: colors.Background.subtle,
+  overflow: .clip,
+  padding: spacings.spacings.s8,
+  children: page,
+
+  page = frame {
+    width: 540px,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: spacings.spacings.s5}},
+    children: [page-header, expenses],
+
+    page-header = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          justify-content: .space-between,
+          align-items: .center,
+          item-gap: spacings.spacings.s4
+        }
+      },
+      children: [page-title, add-expense],
+
+      page-title = text : textstyles.heading-large-emphasis {
+        contents: "Expenses"
+      }
+
+      add-expense = frame : button.button-primary {
+        label {
+          contents: "Add expense"
+        }
+      }
+    }
+
+    expenses = frame : list.list {
+      width: 100%,
+
+      header {
+        title {
+          contents: "All expenses"
+        }
+      }
+
+      rows {
+        overrides: [
+          insert(row-6, after = list.list.rows.row-4),
+          insert(row-7, after = row-6),
+          insert(row-8, after = row-7)
+        ]
+      }
+
+      row-6 = frame : list.list-row {
+        width: 100%,
+
+        details {
+          name {
+            contents: "Movie tickets"
+          }
+
+          category {
+            contents: "Entertainment"
+          }
+        }
+
+        amount {
+          contents: "₹ 780.00"
+        }
+      }
+
+      row-7 = frame : list.list-row {
+        width: 100%,
+
+        details {
+          name {
+            contents: "Groceries"
+          }
+
+          category {
+            contents: "Food"
+          }
+        }
+
+        amount {
+          contents: "₹ 1,860.00"
+        }
+      }
+
+      row-8 = frame : list.list-row {
+        width: 100%,
+
+        details {
+          name {
+            contents: "Phone recharge"
+          }
+
+          category {
+            contents: "Bills"
+          }
+        }
+
+        amount {
+          contents: "₹ 349.00"
+        }
+      }
+    }
+  }
+}

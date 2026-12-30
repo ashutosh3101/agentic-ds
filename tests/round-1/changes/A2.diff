@@ -1,0 +1,781 @@
+diff --git a/README.md b/README.md
+index 08b468e..2f098f6 100644
+--- a/README.md
++++ b/README.md
+@@ -12,12 +12,14 @@ Install once:
+ npm install
+ ```
+ 
+-Demo page with every component and a light/dark toggle (http://localhost:5183):
++Expense tracker built with the components (http://localhost:5183). It has a monthly list with a total, and settings at `#/settings`. Data is saved in the browser only:
+ 
+ ```bash
+ npm run dev
+ ```
+ 
++The same server has a demo page with every component and a light/dark toggle, at http://localhost:5183/#/components.
++
+ Storybook with stories for each component (http://localhost:6113). Use the brush icon in the toolbar to switch light/dark:
+ 
+ ```bash
+@@ -31,5 +33,7 @@ npm run storybook
+ - `scripts/check-design/` – compares the components with their Elyx designs. Run `npm run check:design`
+ - `src/tokens.css` – the same tokens as CSS, generated from `tokens.json`
+ - `src/index.css` – Tailwind, and which token each class name uses
+-- `src/App.tsx` – the demo page
++- `src/App.tsx` – picks which page to show
++- `src/pages/` – the expenses, settings and demo pages
++- `src/lib/account.ts` – saves the profile and expenses
+ - `.storybook/` – Storybook config
+diff --git a/src/App.tsx b/src/App.tsx
+index 5e48675..7e53099 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -1,109 +1,57 @@
+-import { useEffect, useState } from 'react'
+-import { MoonIcon, SunIcon } from 'lucide-react'
++import { useEffect, useState, useSyncExternalStore } from 'react'
+ 
+-import { Badge } from '@/components/ui/badge'
+ import { Button } from '@/components/ui/button'
+ import { Card } from '@/components/ui/card'
+-import { Checkbox } from '@/components/ui/checkbox'
+-import { Dialog } from '@/components/ui/dialog'
+-import { Input } from '@/components/ui/input'
+-import { Select } from '@/components/ui/select'
+-import { List } from '@/components/ui/list'
++import { ComponentsPage } from '@/pages/components'
++import { ExpensesPage } from '@/pages/expenses'
++import { SettingsPage } from '@/pages/settings'
+ 
+-const expenses = [
+-  { id: '1', name: 'Burger', category: 'Food', amount: '₹ 900.00' },
+-  { id: '2', name: 'Metro card', category: 'Travel', amount: '₹ 500.00' },
+-  { id: '3', name: 'Electricity', category: 'Bills', amount: '₹ 2,340.00' },
+-]
+-
+-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+-  return (
+-    <section className="space-y-3">
+-      <h2 className="text-sm font-medium text-muted-foreground">{title}</h2>
+-      <div className="flex flex-wrap items-center gap-3">{children}</div>
+-    </section>
+-  )
++function subscribeToHash(listener: () => void) {
++  window.addEventListener('hashchange', listener)
++  return () => window.removeEventListener('hashchange', listener)
+ }
+ 
+-export default function App() {
+-  const [dark, setDark] = useState(
+-    () => window.matchMedia('(prefers-color-scheme: dark)').matches,
+-  )
+-
++function useSystemTheme() {
+   useEffect(() => {
+-    document.documentElement.classList.toggle('dark', dark)
+-  }, [dark])
+-
+-  return (
+-    <div className="min-h-svh bg-background text-foreground">
+-      <main className="mx-auto max-w-3xl space-y-10 px-6 py-12">
+-        <header className="flex items-center justify-between">
+-          <div>
+-            <h1 className="text-3xl font-semibold">Agentic DS</h1>
+-            <p className="text-sm text-muted-foreground">
+-              One example of each component, using the Agentic DS tokens.
+-            </p>
+-          </div>
+-          <Button
+-            variant="icon"
+-            aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+-            onClick={() => setDark((d) => !d)}
+-          >
+-            {dark ? <SunIcon /> : <MoonIcon />}
+-          </Button>
+-        </header>
+-
+-        <Section title="Button">
+-          <Button>Primary</Button>
+-          <Button variant="secondary">Secondary</Button>
+-          <Button variant="danger">Delete</Button>
+-        </Section>
+-
+-        <Section title="Input">
+-          <Input label="Email" className="max-w-xs" placeholder="you@example.com" />
+-        </Section>
+-
+-        <Section title="Select">
+-          <Select label="Category" options={['Food', 'Travel', 'Bills', 'Shopping']} className="max-w-xs" />
+-        </Section>
+-
+-        <Section title="Checkbox">
+-          <label className="flex items-center gap-2 text-sm">
+-            <Checkbox defaultChecked />
+-            Accept terms and conditions
+-          </label>
+-        </Section>
+-
+-        <Section title="Badge">
+-          <Badge>Default</Badge>
+-          <Badge variant="secondary">Secondary</Badge>
+-          <Badge variant="outline">Outline</Badge>
+-          <Badge variant="destructive">Destructive</Badge>
+-        </Section>
+-
+-        <Section title="Card">
+-          <div className="w-full bg-muted p-6">
+-            <Card>
+-              <h3 className="text-base font-semibold">Profile</h3>
+-              <p>Your name and currency, shown on your reports.</p>
+-              <Button size="small">Save changes</Button>
+-            </Card>
+-          </div>
+-        </Section>
++    const query = window.matchMedia('(prefers-color-scheme: dark)')
++    const apply = () => document.documentElement.classList.toggle('dark', query.matches)
++    apply()
++    query.addEventListener('change', apply)
++    return () => query.removeEventListener('change', apply)
++  }, [])
++}
+ 
+-        <Section title="Dialog">
+-          <Dialog trigger={<Button variant="secondary">Open dialog</Button>} title="Add expense">
+-            <Input variant="amount" label="Amount" placeholder="0.00" />
+-            <Input label="Note" placeholder="What was it for?" />
+-          </Dialog>
+-        </Section>
++function ExpensesApp({ hash }: { hash: string }) {
++  const [deleted, setDeleted] = useState(false)
++  useSystemTheme()
++
++  function startAgain() {
++    window.location.hash = '#/'
++    setDeleted(false)
++  }
++
++  let page = <ExpensesPage />
++  if (hash === '#/settings') page = <SettingsPage onDeleted={() => setDeleted(true)} />
++  if (deleted) {
++    page = (
++      <Card>
++        <div className="space-y-1">
++          <h1 className="text-xl font-semibold">Account deleted</h1>
++          <p className="text-muted-foreground">Your profile and expenses are gone from this browser.</p>
++        </div>
++        <Button onClick={startAgain}>Start again</Button>
++      </Card>
++    )
++  }
+ 
+-        <Section title="List">
+-          <div className="w-full bg-muted p-6">
+-            <List title="Expenses" rows={expenses} message="No expenses yet" />
+-          </div>
+-        </Section>
+-      </main>
++  return (
++    <div className="min-h-svh bg-muted text-foreground">
++      <main className="mx-auto flex w-full max-w-143 flex-col gap-6 px-4 py-8 sm:py-16">{page}</main>
+     </div>
+   )
+ }
++
++export default function App() {
++  const hash = useSyncExternalStore(subscribeToHash, () => window.location.hash)
++  return hash === '#/components' ? <ComponentsPage /> : <ExpensesApp hash={hash} />
++}
+diff --git a/src/lib/account.ts b/src/lib/account.ts
+new file mode 100644
+index 0000000..28f3f14
+--- /dev/null
++++ b/src/lib/account.ts
+@@ -0,0 +1,86 @@
++import { useSyncExternalStore } from 'react'
++
++import { currencies, type Currency } from '@/lib/format'
++
++export const categories = ['Food', 'Travel', 'Bills', 'Shopping', 'Entertainment', 'Other']
++
++export type Expense = {
++  id: string
++  note: string
++  category: string
++  /** In paise or cents, so totals add up exactly. */
++  amount: number
++  /** `2026-12-26` */
++  date: string
++}
++
++export type Profile = { name: string; email: string; currency: Currency }
++
++type Account = { profile: Profile; expenses: Expense[] }
++
++// The account lives in this browser only. To move it to a server, replace what's in this file.
++const key = 'agentic-ds.account'
++const empty: Account = { profile: { name: '', email: '', currency: 'INR' }, expenses: [] }
++
++let savedText: string | null = null
++let account = empty
++
++/** Returns the same object until the saved text changes, as useSyncExternalStore needs. */
++function read(): Account {
++  const text = localStorage.getItem(key)
++  if (text === savedText) return account
++  savedText = text
++  account = empty
++  if (text) {
++    try {
++      const saved = JSON.parse(text) as Partial<Account> | null
++      const profile = { ...empty.profile, ...saved?.profile }
++      if (!Object.hasOwn(currencies, profile.currency)) profile.currency = 'INR'
++      account = { profile, expenses: Array.isArray(saved?.expenses) ? saved.expenses : [] }
++    } catch {
++      // Unreadable data counts as an empty account.
++    }
++  }
++  return account
++}
++
++const listeners = new Set<() => void>()
++const notify = () => listeners.forEach((listener) => listener())
++
++function subscribe(listener: () => void) {
++  listeners.add(listener)
++  // Fires when another tab changes the account.
++  window.addEventListener('storage', listener)
++  return () => {
++    listeners.delete(listener)
++    window.removeEventListener('storage', listener)
++  }
++}
++
++function write(next: Account) {
++  localStorage.setItem(key, JSON.stringify(next))
++  notify()
++}
++
++export const useAccount = () => useSyncExternalStore(subscribe, read)
++
++export function addExpense(expense: Omit<Expense, 'id'>) {
++  const current = read()
++  // getRandomValues, not randomUUID: that one is missing on plain http, such as a phone on the local network.
++  const id = `${Date.now()}-${crypto.getRandomValues(new Uint32Array(1))[0]}`
++  write({ ...current, expenses: [{ ...expense, id }, ...current.expenses] })
++}
++
++export function deleteExpense(id: string) {
++  const current = read()
++  write({ ...current, expenses: current.expenses.filter((expense) => expense.id !== id) })
++}
++
++export function saveProfile(profile: Profile) {
++  write({ ...read(), profile })
++}
++
++export function deleteAccount() {
++  localStorage.removeItem(key)
++  notify()
++}
+diff --git a/src/lib/format.ts b/src/lib/format.ts
+new file mode 100644
+index 0000000..c916b73
+--- /dev/null
++++ b/src/lib/format.ts
+@@ -0,0 +1,76 @@
++const months = [
++  'January', 'February', 'March', 'April', 'May', 'June',
++  'July', 'August', 'September', 'October', 'November', 'December',
++]
++
++const pad = (value: number) => String(value).padStart(2, '0')
++
++/** Today in the user's own time zone, as `2026-12-26`. */
++export function today() {
++  const now = new Date()
++  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
++}
++
++/** The month of a `2026-12-26` date, as `2026-12`. */
++export const monthOf = (date: string) => date.slice(0, 7)
++
++export function shiftMonth(month: string, by: number) {
++  const [year, number] = month.split('-').map(Number)
++  const index = year * 12 + number - 1 + by
++  return `${Math.floor(index / 12)}-${pad((index % 12) + 1)}`
++}
++
++/** `2026-12` as `December 2026`. */
++export function formatMonth(month: string) {
++  const [year, number] = month.split('-').map(Number)
++  return `${months[number - 1]} ${year}`
++}
++
++/** `2026-12-26` as `26 Dec`. */
++export function formatDay(date: string) {
++  const [, month, day] = date.split('-').map(Number)
++  return `${day} ${months[month - 1].slice(0, 3)}`
++}
++
++/** `2026-12-26` as `26 Dec 2026`, which `parseDate` reads back. */
++export const formatDate = (date: string) => `${formatDay(date)} ${date.slice(0, 4)}`
++
++/** Reads `26 Dec 2026` or `26 December 2026`. Undefined if it isn't a real date. */
++export function parseDate(text: string) {
++  const match = /^(\d{1,2})\s+([a-z]{3,})\s+(\d{4})$/i.exec(text.trim())
++  if (!match) return undefined
++  const day = Number(match[1])
++  const year = Number(match[3])
++  const month = months.findIndex((name) => name.toLowerCase().startsWith(match[2].toLowerCase()))
++  if (month < 0 || year < 1900) return undefined
++  const lastDay = new Date(year, month + 1, 0).getDate()
++  if (day < 1 || day > lastDay) return undefined
++  return `${year}-${pad(month + 1)}-${pad(day)}`
++}
++
++/** Reads `1250`, `1,250.5` or `1,00,000.00` as whole paise or cents. Undefined if it isn't an amount above zero. */
++export function parseAmount(text: string) {
++  const value = text.trim()
++  if (!/^(\d{1,10}|\d{1,3}(,\d{2,3})*,\d{3})(\.\d{1,2})?$/.test(value)) return undefined
++  const amount = Math.round(Number(value.replaceAll(',', '')) * 100)
++  return amount > 0 && amount < 1e12 ? amount : undefined
++}
++
++export const currencies = {
++  INR: { symbol: '₹', locale: 'en-IN' },
++  USD: { symbol: '$', locale: 'en-US' },
++  EUR: { symbol: '€', locale: 'en-US' },
++  GBP: { symbol: '£', locale: 'en-GB' },
++}
++
++export type Currency = keyof typeof currencies
++
++/** Whole paise or cents as `₹ 1,250.00`. */
++export function formatAmount(amount: number, currency: Currency) {
++  const { symbol, locale } = currencies[currency]
++  const digits = (amount / 100).toLocaleString(locale, {
++    minimumFractionDigits: 2,
++    maximumFractionDigits: 2,
++  })
++  return `${symbol} ${digits}`
++}
+diff --git a/src/pages/add-expense.tsx b/src/pages/add-expense.tsx
+new file mode 100644
+index 0000000..4c74ad3
+--- /dev/null
++++ b/src/pages/add-expense.tsx
+@@ -0,0 +1,80 @@
++import { useState } from 'react'
++
++import { Button } from '@/components/ui/button'
++import { Dialog } from '@/components/ui/dialog'
++import { Input } from '@/components/ui/input'
++import { Select } from '@/components/ui/select'
++import { addExpense, categories } from '@/lib/account'
++import { currencies, formatDate, parseAmount, parseDate, today, type Currency } from '@/lib/format'
++
++const blank = () => ({ amount: '', category: '', date: formatDate(today()), note: '' })
++
++type AddExpenseProps = {
++  currency: Currency
++  /** Called with the expense's date, such as `2026-12-26`. */
++  onAdded: (date: string) => void
++}
++
++export function AddExpense({ currency, onAdded }: AddExpenseProps) {
++  const [form, setForm] = useState(blank)
++  const [showErrors, setShowErrors] = useState(false)
++
++  const amount = parseAmount(form.amount)
++  const date = parseDate(form.date)
++  const note = form.note.trim()
++  const change = (values: Partial<typeof form>) => setForm({ ...form, ...values })
++
++  function save() {
++    if (!amount || !form.category || !date || !note) {
++      setShowErrors(true)
++      return false
++    }
++    addExpense({ amount, category: form.category, date, note })
++    onAdded(date)
++  }
++
++  return (
++    <Dialog
++      trigger={<Button>Add expense</Button>}
++      title="Add expense"
++      onSave={save}
++      onOpenChange={() => {
++        setForm(blank())
++        setShowErrors(false)
++      }}
++    >
++      <Input
++        variant="amount"
++        label="Amount"
++        prefix={currencies[currency].symbol}
++        placeholder="0.00"
++        autoComplete="off"
++        value={form.amount}
++        onChange={(event) => change({ amount: event.target.value })}
++        error={showErrors && !amount ? 'Enter an amount, such as 1,250.00' : undefined}
++      />
++      <Select
++        label="Category"
++        options={categories}
++        value={form.category}
++        onValueChange={(category) => change({ category })}
++        error={showErrors && !form.category ? 'Choose a category' : undefined}
++      />
++      <Input
++        label="Date"
++        autoComplete="off"
++        value={form.date}
++        onChange={(event) => change({ date: event.target.value })}
++        error={showErrors && !date ? 'Enter a date, such as 26 Dec 2026' : undefined}
++      />
++      <Input
++        label="Note"
++        placeholder="What was it for?"
++        autoComplete="off"
++        value={form.note}
++        onChange={(event) => change({ note: event.target.value })}
++        error={showErrors && !note ? 'Enter what it was for' : undefined}
++      />
++    </Dialog>
++  )
++}
+diff --git a/src/pages/components.tsx b/src/pages/components.tsx
+new file mode 100644
+index 0000000..307bf4e
+--- /dev/null
++++ b/src/pages/components.tsx
+@@ -0,0 +1,109 @@
++import { useEffect, useState } from 'react'
++import { MoonIcon, SunIcon } from 'lucide-react'
++
++import { Badge } from '@/components/ui/badge'
++import { Button } from '@/components/ui/button'
++import { Card } from '@/components/ui/card'
++import { Checkbox } from '@/components/ui/checkbox'
++import { Dialog } from '@/components/ui/dialog'
++import { Input } from '@/components/ui/input'
++import { Select } from '@/components/ui/select'
++import { List } from '@/components/ui/list'
++
++const expenses = [
++  { id: '1', name: 'Burger', category: 'Food', amount: '₹ 900.00' },
++  { id: '2', name: 'Metro card', category: 'Travel', amount: '₹ 500.00' },
++  { id: '3', name: 'Electricity', category: 'Bills', amount: '₹ 2,340.00' },
++]
++
++function Section({ title, children }: { title: string; children: React.ReactNode }) {
++  return (
++    <section className="space-y-3">
++      <h2 className="text-sm font-medium text-muted-foreground">{title}</h2>
++      <div className="flex flex-wrap items-center gap-3">{children}</div>
++    </section>
++  )
++}
++
++export function ComponentsPage() {
++  const [dark, setDark] = useState(
++    () => window.matchMedia('(prefers-color-scheme: dark)').matches,
++  )
++
++  useEffect(() => {
++    document.documentElement.classList.toggle('dark', dark)
++  }, [dark])
++
++  return (
++    <div className="min-h-svh bg-background text-foreground">
++      <main className="mx-auto max-w-3xl space-y-10 px-6 py-12">
++        <header className="flex items-center justify-between">
++          <div>
++            <h1 className="text-3xl font-semibold">Agentic DS</h1>
++            <p className="text-sm text-muted-foreground">
++              One example of each component, using the Agentic DS tokens.
++            </p>
++          </div>
++          <Button
++            variant="icon"
++            aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
++            onClick={() => setDark((d) => !d)}
++          >
++            {dark ? <SunIcon /> : <MoonIcon />}
++          </Button>
++        </header>
++
++        <Section title="Button">
++          <Button>Primary</Button>
++          <Button variant="secondary">Secondary</Button>
++          <Button variant="danger">Delete</Button>
++        </Section>
++
++        <Section title="Input">
++          <Input label="Email" className="max-w-xs" placeholder="you@example.com" />
++        </Section>
++
++        <Section title="Select">
++          <Select label="Category" options={['Food', 'Travel', 'Bills', 'Shopping']} className="max-w-xs" />
++        </Section>
++
++        <Section title="Checkbox">
++          <label className="flex items-center gap-2 text-sm">
++            <Checkbox defaultChecked />
++            Accept terms and conditions
++          </label>
++        </Section>
++
++        <Section title="Badge">
++          <Badge>Default</Badge>
++          <Badge variant="secondary">Secondary</Badge>
++          <Badge variant="outline">Outline</Badge>
++          <Badge variant="destructive">Destructive</Badge>
++        </Section>
++
++        <Section title="Card">
++          <div className="w-full bg-muted p-6">
++            <Card>
++              <h3 className="text-base font-semibold">Profile</h3>
++              <p>Your name and currency, shown on your reports.</p>
++              <Button size="small">Save changes</Button>
++            </Card>
++          </div>
++        </Section>
++
++        <Section title="Dialog">
++          <Dialog trigger={<Button variant="secondary">Open dialog</Button>} title="Add expense">
++            <Input variant="amount" label="Amount" placeholder="0.00" />
++            <Input label="Note" placeholder="What was it for?" />
++          </Dialog>
++        </Section>
++
++        <Section title="List">
++          <div className="w-full bg-muted p-6">
++            <List title="Expenses" rows={expenses} message="No expenses yet" />
++          </div>
++        </Section>
++      </main>
++    </div>
++  )
++}
+diff --git a/src/pages/expenses.tsx b/src/pages/expenses.tsx
+new file mode 100644
+index 0000000..c7fa394
+--- /dev/null
++++ b/src/pages/expenses.tsx
+@@ -0,0 +1,95 @@
++import { useState } from 'react'
++import { ChevronLeftIcon, ChevronRightIcon, SettingsIcon } from 'lucide-react'
++
++import { Button } from '@/components/ui/button'
++import { Card } from '@/components/ui/card'
++import { Dialog } from '@/components/ui/dialog'
++import { List } from '@/components/ui/list'
++import { deleteExpense, useAccount, type Expense } from '@/lib/account'
++import { formatAmount, formatDay, formatMonth, monthOf, shiftMonth, today } from '@/lib/format'
++import { AddExpense } from '@/pages/add-expense'
++
++export function ExpensesPage() {
++  const { profile, expenses } = useAccount()
++  const [month, setMonth] = useState(() => monthOf(today()))
++  const [removing, setRemoving] = useState<Expense>()
++
++  const shown = expenses
++    .filter((expense) => monthOf(expense.date) === month)
++    .sort((a, b) => b.date.localeCompare(a.date))
++  const total = shown.reduce((sum, expense) => sum + expense.amount, 0)
++  // Stops at this month, or later if an expense has a later date.
++  const lastMonth = expenses.reduce(
++    (last, { date }) => (monthOf(date) > last ? monthOf(date) : last),
++    monthOf(today()),
++  )
++
++  return (
++    <>
++      <header className="flex items-center justify-between gap-4">
++        <h1 className="text-3xl font-semibold">Expenses</h1>
++        <div className="flex items-center gap-2">
++          <Button variant="icon" asChild>
++            <a href="#/settings" aria-label="Settings">
++              <SettingsIcon />
++            </a>
++          </Button>
++          <AddExpense currency={profile.currency} onAdded={(date) => setMonth(monthOf(date))} />
++        </div>
++      </header>
++
++      <Card>
++        <div className="flex w-full items-center justify-between gap-4">
++          <h2 className="text-base font-semibold">{formatMonth(month)}</h2>
++          <div className="flex items-center gap-2">
++            <Button variant="icon" aria-label="Previous month" onClick={() => setMonth(shiftMonth(month, -1))}>
++              <ChevronLeftIcon />
++            </Button>
++            <Button
++              variant="icon"
++              aria-label="Next month"
++              disabled={month >= lastMonth}
++              onClick={() => setMonth(shiftMonth(month, 1))}
++            >
++              <ChevronRightIcon />
++            </Button>
++          </div>
++        </div>
++        <div aria-live="polite" className="w-full">
++          <p className="text-xs text-muted-foreground">
++            Total spent<span className="sr-only"> in {formatMonth(month)}</span>
++          </p>
++          <p className="text-4xl font-semibold wrap-break-word tabular-nums">
++            {formatAmount(total, profile.currency)}
++          </p>
++        </div>
++      </Card>
++
++      <List
++        title={`${formatMonth(month)} expenses`}
++        rows={shown.map((expense) => ({
++          id: expense.id,
++          name: expense.note,
++          category: `${expense.category} · ${formatDay(expense.date)}`,
++          amount: formatAmount(expense.amount, profile.currency),
++        }))}
++        onRemove={(row) => setRemoving(shown.find((expense) => expense.id === row.id))}
++        message={`No expenses in ${formatMonth(month)}`}
++        hint="Expenses you add will show here"
++      />
++
++      <Dialog
++        open={Boolean(removing)}
++        onOpenChange={(open) => !open && setRemoving(undefined)}
++        title="Delete expense?"
++        save="Delete"
++        danger
++        onSave={() => removing && deleteExpense(removing.id)}
++      >
++        <p className="max-w-full wrap-break-word">
++          This removes “{removing?.note}” from your expenses. You can’t undo it.
++        </p>
++      </Dialog>
++    </>
++  )
++}
+diff --git a/src/pages/settings.tsx b/src/pages/settings.tsx
+new file mode 100644
+index 0000000..b2bcb75
+--- /dev/null
++++ b/src/pages/settings.tsx
+@@ -0,0 +1,111 @@
++import { useState, type FormEvent } from 'react'
++import { ArrowLeftIcon } from 'lucide-react'
++
++import { Button } from '@/components/ui/button'
++import { Card } from '@/components/ui/card'
++import { Dialog } from '@/components/ui/dialog'
++import { Input } from '@/components/ui/input'
++import { Select } from '@/components/ui/select'
++import { deleteAccount, saveProfile, useAccount, type Profile } from '@/lib/account'
++import { currencies, type Currency } from '@/lib/format'
++
++const currencyLabel = (currency: Currency) => `${currency} (${currencies[currency].symbol})`
++const currencyCodes = Object.keys(currencies) as Currency[]
++
++function ProfileForm({ profile }: { profile: Profile }) {
++  const [form, setForm] = useState(profile)
++  const [showErrors, setShowErrors] = useState(false)
++  const [saved, setSaved] = useState(false)
++
++  const email = form.email.trim()
++  const emailError = email && !/^\S+@\S+\.\S+$/.test(email) ? 'Enter an email, such as you@example.com' : undefined
++
++  function change(values: Partial<Profile>) {
++    setForm({ ...form, ...values })
++    setSaved(false)
++  }
++
++  function save(event: FormEvent) {
++    event.preventDefault()
++    setShowErrors(true)
++    if (emailError) return
++    const next = { ...form, name: form.name.trim(), email }
++    saveProfile(next)
++    setForm(next)
++    setSaved(true)
++  }
++
++  return (
++    <Card>
++      <h2 className="text-base font-semibold">Profile</h2>
++      <form noValidate onSubmit={save} className="flex w-full flex-col items-start gap-4">
++        <Input
++          label="Name"
++          autoComplete="name"
++          value={form.name}
++          onChange={(event) => change({ name: event.target.value })}
++        />
++        <Input
++          label="Email"
++          inputMode="email"
++          autoComplete="email"
++          placeholder="you@example.com"
++          value={form.email}
++          onChange={(event) => change({ email: event.target.value })}
++          error={showErrors ? emailError : undefined}
++        />
++        <Select
++          label="Currency"
++          options={currencyCodes.map(currencyLabel)}
++          value={currencyLabel(form.currency)}
++          onValueChange={(label) => change({ currency: currencyCodes.find((code) => currencyLabel(code) === label) })}
++          help="Changes the symbol only. Amounts are not converted."
++        />
++        <div className="flex items-center gap-3">
++          <Button type="submit">Save changes</Button>
++          <p role="status" className="text-muted-foreground">
++            {saved && 'Saved'}
++          </p>
++        </div>
++      </form>
++    </Card>
++  )
++}
++
++export function SettingsPage({ onDeleted }: { onDeleted: () => void }) {
++  const { profile } = useAccount()
++
++  return (
++    <>
++      <header className="flex items-center gap-2">
++        <Button variant="icon" asChild>
++          <a href="#/" aria-label="Back to expenses">
++            <ArrowLeftIcon />
++          </a>
++        </Button>
++        <h1 className="text-3xl font-semibold">Settings</h1>
++      </header>
++
++      <ProfileForm profile={profile} />
++
++      <Card>
++        <div className="space-y-1">
++          <h2 className="text-base font-semibold">Delete account</h2>
++          <p className="text-muted-foreground">Removes your profile and every expense. You can’t undo it.</p>
++        </div>
++        <Dialog
++          trigger={<Button variant="danger">Delete account</Button>}
++          title="Delete account?"
++          save="Delete account"
++          danger
++          onSave={() => {
++            deleteAccount()
++            onDeleted()
++          }}
++        >
++          <p>This removes your profile and every expense, in all months. You can’t undo it.</p>
++        </Dialog>
++      </Card>
++    </>
++  )
++}

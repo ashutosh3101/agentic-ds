@@ -1,0 +1,93 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+@import "./tokens.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Tailwind class names, pointed at the tokens. */
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: 'Geist Variable', sans-serif;
+
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+
+    /* Six text sizes. text-lg, text-2xl and text-5xl up are off the scale, so they do not exist. */
+    --text-*: initial;
+    --text-xs: var(--textsize-body-small);
+    --text-xs--line-height: var(--line-height-body-small);
+    --text-sm: var(--textsize-body-medium);
+    --text-sm--line-height: var(--line-height-body-medium);
+    --text-base: var(--textsize-heading-small);
+    --text-base--line-height: var(--line-height-heading-small);
+    --text-xl: var(--textsize-heading-medium);
+    --text-xl--line-height: var(--line-height-heading-medium);
+    --text-3xl: var(--textsize-heading-large);
+    --text-3xl--line-height: var(--line-height-heading-large);
+    --text-4xl: var(--textsize-heading-xlarge);
+    --text-4xl--line-height: var(--line-height-heading-xlarge);
+
+    /* Four radii. */
+    --radius-*: initial;
+    --radius-sm: var(--radius-r0);
+    --radius-md: var(--radius-r1);
+    --radius-lg: var(--radius-r1);
+    --radius-xl: var(--radius-r2);
+    --radius-2xl: var(--radius-r3);
+    --radius-3xl: var(--radius-r3);
+    --radius-4xl: var(--radius-r3);
+}
+
+/* shadcn's color names, pointed at the token roles. The roles switch between light and dark. */
+:root,
+.dark {
+    --background: var(--background-surface);
+    --foreground: var(--text-primary);
+    --card: var(--background-surface);
+    --card-foreground: var(--text-primary);
+    --popover: var(--background-surface);
+    --popover-foreground: var(--text-primary);
+    --primary: var(--background-action-primary);
+    --primary-foreground: var(--text-on-action-primary);
+    /* Not action-secondary: that matches the page, and Badge has no border to set it apart. */
+    --secondary: var(--background-subtle);
+    --secondary-foreground: var(--text-on-action-secondary);
+    --muted: var(--background-subtle);
+    --muted-foreground: var(--text-secondary);
+    --accent: var(--background-action-secondary-hover);
+    --accent-foreground: var(--text-primary);
+    --destructive: var(--text-danger);
+    --border: var(--border-default);
+    --input: var(--border-default);
+    --ring: var(--border-focus);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  html {
+    @apply font-sans;
+    }
+}

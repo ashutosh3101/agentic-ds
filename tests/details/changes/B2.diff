@@ -1,0 +1,382 @@
+diff --git a/README.md b/README.md
+index 1e6a57f..e25d8e2 100644
+--- a/README.md
++++ b/README.md
+@@ -31,5 +31,5 @@ npm run storybook
+ - `src/tokens.css` – the same tokens as CSS, generated from `tokens.json`
+ - `src/index.css` – Tailwind, and which token each class name uses
+ - `src/App.tsx` – the expense tracker: its routes and saved data
+-- `src/pages/` – the expenses and settings pages, and the component demo page
++- `src/pages/` – the expenses, expense details and settings pages, and the component demo page
+ - `.storybook/` – Storybook config
+diff --git a/src/App.stories.tsx b/src/App.stories.tsx
+index 221d12c..ac687cb 100644
+--- a/src/App.stories.tsx
++++ b/src/App.stories.tsx
+@@ -27,7 +27,7 @@ const meta = preview.meta({
+ 
+ /**
+  * The whole app, with an expense saved earlier. Deleting it also removes it from the saved data.
+- * The links to and from settings change the address, so try those in the app itself.
++ * The links to settings and to an expense change the address, so try those in the app itself.
+  */
+ export const WithSavedData = meta.story({
+   name: 'With saved data',
+diff --git a/src/App.tsx b/src/App.tsx
+index 721c053..2334fdc 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -1,8 +1,9 @@
+-import { useEffect, useSyncExternalStore } from 'react'
++import { useEffect, useState, useSyncExternalStore } from 'react'
+ 
+-import type { Expense, Profile } from '@/lib/expenses'
++import { expenseHref, type Expense, type Profile } from '@/lib/expenses'
+ import { useStoredState } from '@/lib/use-stored-state'
+ import { ComponentsDemo } from '@/pages/components-demo'
++import { ExpenseDetailsPage } from '@/pages/expense-details-page'
+ import { ExpensesPage } from '@/pages/expenses-page'
+ import { SettingsPage } from '@/pages/settings-page'
+ 
+@@ -28,6 +29,7 @@ function useDeviceTheme() {
+ function ExpenseTracker({ route }: { route: string }) {
+   const [expenses, setExpenses] = useStoredState('expenses', noExpenses)
+   const [profile, setProfile] = useStoredState('profile', noProfile)
++  const [month, setMonth] = useState<string>() // Kept here, so going back shows the same month.
+   useDeviceTheme()
+ 
+   if (route === '#/settings') {
+@@ -44,8 +46,14 @@ function ExpenseTracker({ route }: { route: string }) {
+     )
+   }
+ 
++  if (route.startsWith(expenseHref(''))) {
++    return <ExpenseDetailsPage expense={expenses.find((expense) => expenseHref(expense.id) === route)} />
++  }
++
+   return (
+     <ExpensesPage
++      defaultMonth={month}
++      onMonthChange={setMonth}
+       expenses={expenses}
+       onAdd={(expense) => setExpenses((current) => [{ ...expense, id: crypto.randomUUID() }, ...current])}
+       onDelete={(id) => setExpenses((current) => current.filter((expense) => expense.id !== id))}
+@@ -53,7 +61,7 @@ function ExpenseTracker({ route }: { route: string }) {
+   )
+ }
+ 
+-/** Expenses at `#/`, settings at `#/settings`, and the design system demo at `#/components`. */
++/** Expenses at `#/`, one expense at `#/expenses/<id>`, settings at `#/settings`, and the design system demo at `#/components`. */
+ export default function App() {
+   const route = useSyncExternalStore(onHashChange, () => window.location.hash)
+   return route === '#/components' ? <ComponentsDemo /> : <ExpenseTracker route={route} />
+diff --git a/src/components/ui/list.stories.tsx b/src/components/ui/list.stories.tsx
+index 62f8162..0b03a5d 100644
+--- a/src/components/ui/list.stories.tsx
++++ b/src/components/ui/list.stories.tsx
+@@ -179,6 +179,32 @@ export const Empty = meta.story({
+   parameters: { controls: { disable: true } },
+ });
+ 
++/** Each row has an `href`, so clicking anywhere on it opens that expense. The icons still do their own action. */
++export const WithLinks = meta.story({
++  name: 'With links',
++  render: () => (
++    <List
++      title="Expenses"
++      rows={[
++        { id: '1', name: 'Burger', category: 'Food', amount: '₹ 900.00', href: '#/expenses/1' },
++        { id: '2', name: 'Metro card', category: 'Travel', amount: '₹ 500.00', href: '#/expenses/2' },
++      ]}
++      onRemove={() => {}}
++      message="No expenses yet"
++      hint="Expenses you add will show here"
++    />
++  ),
++  parameters: { controls: { disable: true } },
++  play: async ({ canvas }) => {
++    const link = canvas.getByRole('link', { name: 'Burger' });
++    await expect(link).toHaveAttribute('href', '#/expenses/1');
++
++    // The far right of the row is part of the link too.
++    const row = canvas.getAllByRole('listitem')[0].getBoundingClientRect();
++    await expect(document.elementFromPoint(row.right - 4, row.top + 4)).toBe(link);
++  },
++});
++
+ /** The category filter works, and removing asks first with a red Dialog. */
+ export const FilterAndRemove = meta.story({
+   name: 'Example: Filter and remove',
+diff --git a/src/components/ui/list.tsx b/src/components/ui/list.tsx
+index 9944f18..f2ff53c 100644
+--- a/src/components/ui/list.tsx
++++ b/src/components/ui/list.tsx
+@@ -14,6 +14,8 @@ type ListRow = {
+   category: string
+   /** The amount on the right, written the way it should show, such as "₹ 900.00". */
+   amount: string
++  /** The page with the row's details. Makes the whole row a link to it. Leave it out when there is no such page. */
++  href?: string
+ }
+ 
+ type ListProps = {
+@@ -21,7 +23,7 @@ type ListProps = {
+   title: string
+   /** Small Selects at the top right, with `hideLabel` and `className="w-fit"`. Leave them out while there is nothing to filter. */
+   filters?: React.ReactNode
+-  /** The rows, in order: `{ id, name, category, amount }`. With an empty list, `message` and `hint` show instead. */
++  /** The rows, in order: `{ id, name, category, amount, href }`. With an empty list, `message` and `hint` show instead. */
+   rows: ListRow[]
+   /** Called with the row when its edit icon is pressed. Leave it out to have no edit icon. */
+   onEdit?: (row: ListRow) => void
+@@ -40,6 +42,8 @@ type ListProps = {
+  *
+  * The title, lines between rows and empty look are built in. Pointing at a row, or tabbing to it,
+  * swaps its amount for the edit and remove icons. On touch screens both always show.
++ *
++ * Give the rows an `href` to open an item's details page when its row is clicked.
+  */
+ function List({ title, filters, rows, onEdit, onRemove, message, hint }: ListProps) {
+   const titleId = React.useId()
+@@ -75,7 +79,19 @@ function List({ title, filters, rows, onEdit, onRemove, message, hint }: ListPro
+               )}
+             >
+               <div data-slot="list-details" className="flex min-w-0 grow flex-col items-start">
+-                <p className="max-w-full text-sm font-medium wrap-break-word text-(--text-primary)">{row.name}</p>
++                <p className="max-w-full text-sm font-medium wrap-break-word text-(--text-primary)">
++                  {row.href ? (
++                    // The link's `after` covers the row, so a click anywhere on it opens the page.
++                    <a
++                      href={row.href}
++                      className="underline-offset-4 outline-none group-hover:underline after:absolute after:inset-0 after:rounded-sm focus-visible:after:shadow-[0_0_0_var(--stroke-focus-gap)_var(--background-surface),0_0_0_var(--stroke-focus-ring)_var(--border-focus)]"
++                    >
++                      {row.name}
++                    </a>
++                  ) : (
++                    row.name
++                  )}
++                </p>
+                 <p className="max-w-full text-xs wrap-break-word text-(--text-secondary)">{row.category}</p>
+               </div>
+               {/* `sr-only` hides the amount and icons from view only, so screen readers and the Tab key still find them. */}
+@@ -88,18 +104,19 @@ function List({ title, filters, rows, onEdit, onRemove, message, hint }: ListPro
+               >
+                 {row.amount}
+               </p>
++              {/* `relative` keeps the icons above the row's link. */}
+               {hasActions && (
+                 <div
+                   data-slot="list-actions"
+                   className="sr-only flex shrink-0 items-center gap-2 group-hover:not-sr-only group-has-focus-visible:not-sr-only [@media(hover:none)]:not-sr-only"
+                 >
+                   {onEdit && (
+-                    <Button variant="icon" aria-label={`Edit ${row.name}`} onClick={() => onEdit(row)}>
++                    <Button variant="icon" className="relative" aria-label={`Edit ${row.name}`} onClick={() => onEdit(row)}>
+                       <PencilIcon />
+                     </Button>
+                   )}
+                   {onRemove && (
+-                    <Button variant="icon" aria-label={`Remove ${row.name}`} onClick={() => onRemove(row)}>
++                    <Button variant="icon" className="relative" aria-label={`Remove ${row.name}`} onClick={() => onRemove(row)}>
+                       <Trash2Icon />
+                     </Button>
+                   )}
+diff --git a/src/lib/expenses.ts b/src/lib/expenses.ts
+index aa5b05f..7129a78 100644
+--- a/src/lib/expenses.ts
++++ b/src/lib/expenses.ts
+@@ -12,6 +12,9 @@ export type Expense = {
+ 
+ export type Profile = { name: string; email: string }
+ 
++/** The address of an expense's details page. */
++export const expenseHref = (id: string) => `#/expenses/${encodeURIComponent(id)}`
++
+ const months = [
+   'January', 'February', 'March', 'April', 'May', 'June',
+   'July', 'August', 'September', 'October', 'November', 'December',
+diff --git a/src/pages/expense-details-page.stories.tsx b/src/pages/expense-details-page.stories.tsx
+new file mode 100644
+index 0000000..0332ec6
+--- /dev/null
++++ b/src/pages/expense-details-page.stories.tsx
+@@ -0,0 +1,29 @@
++import { expect } from 'storybook/test';
++
++import { ExpenseDetailsPage } from '@/pages/expense-details-page';
++import preview from '../../.storybook/preview';
++
++const meta = preview.meta({
++  title: 'Pages/Expense details',
++  component: ExpenseDetailsPage,
++  tags: ['autodocs'],
++  parameters: {
++    layout: 'fullscreen',
++    docs: { story: { inline: false, height: '480px' } },
++  },
++});
++
++/** The name, amount, category and date of one expense. */
++export const WithExpense = meta.story({
++  name: 'With expense',
++  args: { expense: { id: '1', name: 'Burger', category: 'Food', amount: 90000, date: '2026-12-24' } },
++  play: async ({ canvas }) => {
++    await expect(canvas.getByRole('heading', { name: 'Burger' })).toBeVisible();
++    await expect(canvas.getByText('₹ 900.00')).toBeVisible();
++    await expect(canvas.getByText('24 Dec 2026')).toBeVisible();
++    await expect(canvas.getByRole('link', { name: 'Back to expenses' })).toHaveAttribute('href', '#/');
++  },
++});
++
++/** The address is of an expense that doesn't exist, such as one that was deleted. */
++export const NotFound = meta.story({ name: 'Not found' });
+diff --git a/src/pages/expense-details-page.tsx b/src/pages/expense-details-page.tsx
+new file mode 100644
+index 0000000..5a709fc
+--- /dev/null
++++ b/src/pages/expense-details-page.tsx
+@@ -0,0 +1,45 @@
++import { Button } from '@/components/ui/button'
++import { Card } from '@/components/ui/card'
++import { formatAmount, formatDate, type Expense } from '@/lib/expenses'
++
++type ExpenseDetailsPageProps = {
++  /** The expense to show. Leave it out when it doesn't exist, such as after it was deleted. */
++  expense?: Expense
++}
++
++/** Everything about one expense. Opens from its row on the expenses page. */
++export function ExpenseDetailsPage({ expense }: ExpenseDetailsPageProps) {
++  return (
++    <div className="min-h-svh bg-muted text-foreground">
++      <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-12">
++        <header className="flex flex-wrap items-center justify-between gap-4">
++          <h1 className="min-w-0 text-3xl font-semibold wrap-break-word">{expense?.name ?? 'Expense not found'}</h1>
++          <Button variant="secondary" asChild>
++            <a href="#/">Back to expenses</a>
++          </Button>
++        </header>
++
++        <Card>
++          {expense ? (
++            <dl className="flex flex-col gap-4">
++              <div className="flex flex-col gap-1">
++                <dt className="font-medium text-muted-foreground">Amount</dt>
++                <dd className="text-4xl font-light">{formatAmount(expense.amount)}</dd>
++              </div>
++              <div className="flex flex-col gap-1">
++                <dt className="font-medium text-muted-foreground">Category</dt>
++                <dd>{expense.category}</dd>
++              </div>
++              <div className="flex flex-col gap-1">
++                <dt className="font-medium text-muted-foreground">Date</dt>
++                <dd>{formatDate(expense.date)}</dd>
++              </div>
++            </dl>
++          ) : (
++            <p className="text-muted-foreground">It may have been deleted.</p>
++          )}
++        </Card>
++      </main>
++    </div>
++  )
++}
+diff --git a/src/pages/expenses-page.stories.tsx b/src/pages/expenses-page.stories.tsx
+index 82b8e21..14e1c17 100644
+--- a/src/pages/expenses-page.stories.tsx
++++ b/src/pages/expenses-page.stories.tsx
+@@ -24,12 +24,13 @@ const meta = preview.meta({
+   },
+ });
+ 
+-/** This month's expenses, newest first, and their total. */
++/** This month's expenses, newest first, and their total. Clicking one opens its details. */
+ export const WithExpenses = meta.story({
+   name: 'With expenses',
+   play: async ({ canvas }) => {
+     await expect(canvas.getAllByRole('listitem')).toHaveLength(3);
+     await expect(canvas.getByText('₹ 3,740.00')).toBeVisible();
++    await expect(canvas.getByRole('link', { name: 'Burger' })).toHaveAttribute('href', '#/expenses/1');
+   },
+ });
+ 
+diff --git a/src/pages/expenses-page.tsx b/src/pages/expenses-page.tsx
+index 273cbb5..853c3e8 100644
+--- a/src/pages/expenses-page.tsx
++++ b/src/pages/expenses-page.tsx
+@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/card'
+ import { Dialog } from '@/components/ui/dialog'
+ import { List } from '@/components/ui/list'
+ import { Select } from '@/components/ui/select'
+-import { formatAmount, formatDate, formatMonth, getToday, monthOf, type Expense } from '@/lib/expenses'
++import { expenseHref, formatAmount, formatDate, formatMonth, getToday, monthOf, type Expense } from '@/lib/expenses'
+ 
+ type ExpensesPageProps = {
+   /** Every expense, of all months, in any order. */
+@@ -15,13 +15,24 @@ type ExpensesPageProps = {
+   onAdd: (expense: Omit<Expense, 'id'>) => void
+   /** Called with the expense's id, after people confirm. */
+   onDelete: (id: string) => void
+-  /** As `YYYY-MM-DD`. The page opens on its month. */
++  /** As `YYYY-MM-DD`. The page opens on its month, unless `defaultMonth` is set. */
+   today?: string
++  /** The month the page opens on, as `YYYY-MM`. */
++  defaultMonth?: string
++  /** Called with the month, as `YYYY-MM`, when another one shows. */
++  onMonthChange?: (month: string) => void
+ }
+ 
+-/** One month of expenses and what they add up to, with ways to add and delete them. */
+-export function ExpensesPage({ expenses, onAdd, onDelete, today = getToday() }: ExpensesPageProps) {
+-  const [month, setMonth] = useState(monthOf(today))
++/** One month of expenses and what they add up to, with ways to open, add and delete them. */
++export function ExpensesPage({
++  expenses,
++  onAdd,
++  onDelete,
++  today = getToday(),
++  defaultMonth = monthOf(today),
++  onMonthChange,
++}: ExpensesPageProps) {
++  const [month, setMonth] = useState(defaultMonth)
+   const [removing, setRemoving] = useState<Expense>()
+ 
+   // Newest first. The chosen month stays, also after its last expense is deleted.
+@@ -33,6 +44,11 @@ export function ExpensesPage({ expenses, onAdd, onDelete, today = getToday() }:
+     .sort((a, b) => b.date.localeCompare(a.date))
+   const total = inMonth.reduce((sum, expense) => sum + expense.amount, 0)
+ 
++  function showMonth(next: string) {
++    setMonth(next)
++    onMonthChange?.(next)
++  }
++
+   return (
+     <div className="min-h-svh bg-muted text-foreground">
+       <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-12">
+@@ -46,7 +62,7 @@ export function ExpensesPage({ expenses, onAdd, onDelete, today = getToday() }:
+               today={today}
+               onAdd={(expense) => {
+                 onAdd(expense)
+-                setMonth(monthOf(expense.date)) // So the new expense is in view.
++                showMonth(monthOf(expense.date)) // So the new expense is in view.
+               }}
+             />
+           </div>
+@@ -63,7 +79,7 @@ export function ExpensesPage({ expenses, onAdd, onDelete, today = getToday() }:
+             size="small"
+             options={months.map(formatMonth)}
+             value={formatMonth(month)}
+-            onValueChange={(label) => setMonth(months.find((option) => formatMonth(option) === label) ?? month)}
++            onValueChange={(label) => showMonth(months.find((option) => formatMonth(option) === label) ?? month)}
+             className="w-fit"
+           />
+         </Card>
+@@ -75,6 +91,7 @@ export function ExpensesPage({ expenses, onAdd, onDelete, today = getToday() }:
+             name: expense.name,
+             category: `${expense.category} · ${formatDate(expense.date)}`,
+             amount: formatAmount(expense.amount),
++            href: expenseHref(expense.id),
+           }))}
+           onRemove={(row) => setRemoving(expenses.find((expense) => expense.id === row.id))}
+           message={`No expenses in ${formatMonth(month)}`}

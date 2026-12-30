@@ -1,0 +1,423 @@
+import "controls/button.elyx" as button
+import "tokens/radius.elyx" as radius
+import "tokens/colors.elyx" as colors
+import "tokens/spacings.elyx" as spacings
+import "resources/fonts/textstyles.elyx" as textstyles
+import "controls/card.elyx" as card
+import "controls/input.elyx" as input
+import "controls/select.elyx" as select
+import "controls/dialog.elyx" as dialog
+
+@with-context(appearance)
+light-sheet = frame {
+  left: 0px,
+  top: 0px,
+  width: 760px,
+  height: 720px,
+  fill: colors.Background.subtle,
+  corner-radius: radius.Radius.r2,
+  overflow: .clip,
+  children: [page-title, summary, list, overlay],
+
+  page-title = text : textstyles.heading-medium-emphasis {
+    left: 40px,
+    top: 32px,
+    contents: "Expenses"
+  }
+
+  summary = frame : card.card {
+    left: 40px,
+    top: 80px,
+    width: 680px,
+    overrides: [insert(summary-label, after = .nil), insert(summary-amount, after = summary-label)],
+    layout.stack.item-gap: spacings.spacings.s1,
+
+    summary-label = text : textstyles.body-medium-emphasis {
+      contents: "Total spent",
+      fill[0].color: colors.Text.secondary
+    }
+
+    summary-amount = text : textstyles.heading-xlarge {
+      contents: "₹ 78,000.00"
+    }
+  }
+
+  list = frame : card.card {
+    left: 40px,
+    top: 216px,
+    width: 680px,
+    height: 464px,
+    overrides: [insert(row-1, after = .nil), insert(row-2, after = row-1), insert(row-3, after = row-2)],
+
+    row-1 = text : textstyles.body-medium-emphasis {
+      contents: "Burger"
+    }
+
+    row-2 = text : textstyles.body-medium-emphasis {
+      contents: "Metro card"
+    }
+
+    row-3 = text : textstyles.body-medium-emphasis {
+      contents: "Electricity"
+    }
+  }
+
+  overlay = frame : dialog.dialog-overlay {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    overrides: [insert(add-expense, after = .nil)],
+
+    add-expense = frame : dialog.dialog {
+      header {
+        title {
+          contents: "Add expense"
+        }
+      }
+
+      content {
+        overrides: [
+          insert(amount, after = .nil),
+          insert(category, after = amount),
+          insert(date, after = category),
+          insert(note, after = date)
+        ]
+      }
+
+        amount = frame : input.input-amount-filled {
+          width: 100%,
+
+          label {
+            contents: "Amount"
+          }
+
+          field {
+            value {
+              contents: "1,250.00"
+            }
+          }
+
+          help {
+            contents: "Include tax and tips"
+          }
+        }
+
+        category = frame : select.select-filled {
+          width: 100%,
+
+          label {
+            contents: "Category"
+          }
+
+          field {
+            value {
+              contents: "Food"
+            }
+          }
+
+          help {
+            display: .none
+          }
+        }
+
+        date = frame : input.input-filled {
+          width: 100%,
+
+          label {
+            contents: "Date"
+          }
+
+          field {
+            value {
+              contents: "26 Dec 2026"
+            }
+          }
+
+          help {
+            display: .none
+          }
+        }
+
+        note = frame : input.input {
+          width: 100%,
+
+          label {
+            contents: "Note"
+          }
+
+          field {
+            value {
+              contents: "What was it for?"
+            }
+          }
+
+          help {
+            display: .none
+          }
+        }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+dark-sheet = frame {
+  left: 800px,
+  top: 0px,
+  width: 760px,
+  height: 720px,
+  fill: colors.Background.subtle,
+  corner-radius: radius.Radius.r2,
+  overflow: .clip,
+  children: [page-title, summary, list, overlay],
+
+  page-title = text : textstyles.heading-medium-emphasis {
+    left: 40px,
+    top: 32px,
+    contents: "Expenses"
+  }
+
+  summary = frame : card.card {
+    left: 40px,
+    top: 80px,
+    width: 680px,
+    overrides: [insert(summary-label, after = .nil), insert(summary-amount, after = summary-label)],
+    layout.stack.item-gap: spacings.spacings.s1,
+
+    summary-label = text : textstyles.body-medium-emphasis {
+      contents: "Total spent",
+      fill[0].color: colors.Text.secondary
+    }
+
+    summary-amount = text : textstyles.heading-xlarge {
+      contents: "₹ 78,000.00"
+    }
+  }
+
+  list = frame : card.card {
+    left: 40px,
+    top: 216px,
+    width: 680px,
+    height: 464px,
+    overrides: [insert(row-1, after = .nil), insert(row-2, after = row-1), insert(row-3, after = row-2)],
+
+    row-1 = text : textstyles.body-medium-emphasis {
+      contents: "Burger"
+    }
+
+    row-2 = text : textstyles.body-medium-emphasis {
+      contents: "Metro card"
+    }
+
+    row-3 = text : textstyles.body-medium-emphasis {
+      contents: "Electricity"
+    }
+  }
+
+  overlay = frame : dialog.dialog-overlay {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    overrides: [insert(add-expense, after = .nil)],
+
+    add-expense = frame : dialog.dialog {
+      header {
+        title {
+          contents: "Add expense"
+        }
+      }
+
+      content {
+        overrides: [
+          insert(amount, after = .nil),
+          insert(category, after = amount),
+          insert(date, after = category),
+          insert(note, after = date)
+        ]
+      }
+
+        amount = frame : input.input-amount-filled {
+          width: 100%,
+
+          label {
+            contents: "Amount"
+          }
+
+          field {
+            value {
+              contents: "1,250.00"
+            }
+          }
+
+          help {
+            contents: "Include tax and tips"
+          }
+        }
+
+        category = frame : select.select-filled {
+          width: 100%,
+
+          label {
+            contents: "Category"
+          }
+
+          field {
+            value {
+              contents: "Food"
+            }
+          }
+
+          help {
+            display: .none
+          }
+        }
+
+        date = frame : input.input-filled {
+          width: 100%,
+
+          label {
+            contents: "Date"
+          }
+
+          field {
+            value {
+              contents: "26 Dec 2026"
+            }
+          }
+
+          help {
+            display: .none
+          }
+        }
+
+        note = frame : input.input {
+          width: 100%,
+
+          label {
+            contents: "Note"
+          }
+
+          field {
+            value {
+              contents: "What was it for?"
+            }
+          }
+
+          help {
+            display: .none
+          }
+        }
+    }
+  }
+}
+
+@with-context(appearance)
+light-close = frame {
+  left: 0px,
+  top: 760px,
+  width: 760px,
+  height: 104px,
+  fill: colors.Background.surface,
+  corner-radius: radius.Radius.r2,
+  overflow: .clip,
+  children: [head-close, head-default, close-default, head-hover, close-hover, head-focus, close-focus],
+
+  head-close = text : textstyles.body-small {
+    left: 40px,
+    top: 59px,
+    contents: "Close icon",
+    fill[0].color: colors.Text.secondary
+  }
+
+  head-default = text : textstyles.body-small {
+    left: 200px,
+    top: 24px,
+    contents: "Default",
+    fill[0].color: colors.Text.secondary
+  }
+
+  close-default = frame : button.button-icon {
+    left: 200px,
+    top: 56px
+  }
+
+  head-hover = text : textstyles.body-small {
+    left: 360px,
+    top: 24px,
+    contents: "Hover",
+    fill[0].color: colors.Text.secondary
+  }
+
+  close-hover = frame : button.button-icon-hover {
+    left: 360px,
+    top: 56px
+  }
+
+  head-focus = text : textstyles.body-small {
+    left: 520px,
+    top: 24px,
+    contents: "Focus",
+    fill[0].color: colors.Text.secondary
+  }
+
+  close-focus = frame : button.button-icon-focus {
+    left: 520px,
+    top: 56px
+  }
+}
+
+@with-context(appearance="dark")
+dark-close = frame {
+  left: 800px,
+  top: 760px,
+  width: 760px,
+  height: 104px,
+  fill: colors.Background.surface,
+  corner-radius: radius.Radius.r2,
+  overflow: .clip,
+  children: [head-close, head-default, close-default, head-hover, close-hover, head-focus, close-focus],
+
+  head-close = text : textstyles.body-small {
+    left: 40px,
+    top: 59px,
+    contents: "Close icon",
+    fill[0].color: colors.Text.secondary
+  }
+
+  head-default = text : textstyles.body-small {
+    left: 200px,
+    top: 24px,
+    contents: "Default",
+    fill[0].color: colors.Text.secondary
+  }
+
+  close-default = frame : button.button-icon {
+    left: 200px,
+    top: 56px
+  }
+
+  head-hover = text : textstyles.body-small {
+    left: 360px,
+    top: 24px,
+    contents: "Hover",
+    fill[0].color: colors.Text.secondary
+  }
+
+  close-hover = frame : button.button-icon-hover {
+    left: 360px,
+    top: 56px
+  }
+
+  head-focus = text : textstyles.body-small {
+    left: 520px,
+    top: 24px,
+    contents: "Focus",
+    fill[0].color: colors.Text.secondary
+  }
+
+  close-focus = frame : button.button-icon-focus {
+    left: 520px,
+    top: 56px
+  }
+}

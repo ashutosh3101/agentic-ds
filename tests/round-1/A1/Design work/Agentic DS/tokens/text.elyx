@@ -1,0 +1,28 @@
+export textsize = tokens {
+  body-small: 12,
+  body-medium: 14,
+  heading-small: 16,
+  heading-medium: 20,
+  heading-large: 28,
+  heading-xlarge: 36
+}
+
+export line-height = tokens {
+  body-small: 1.5,
+  body-medium: 1.5,
+  heading-small: 1.2,
+  heading-medium: 1.2,
+  heading-large: 1.15,
+  heading-xlarge: 1.15
+}
+
+export weight = tokens {
+  regular: "Regular",
+  medium: "Medium",
+  semibold: "SemiBold",
+  light: "Light"
+}
+
+export family = tokens {
+  sans: "Geist"
+}

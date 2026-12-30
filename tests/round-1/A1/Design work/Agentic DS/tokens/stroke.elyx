@@ -1,0 +1,7 @@
+// Line widths. The focus ring is measured outward from the control's edge:
+// focus-gap ends at 1 and focus-ring ends at 3, so the visible ring is 2 thick.
+export Stroke = tokens {
+  border: 1,
+  focus-gap: 1,
+  focus-ring: 3
+}

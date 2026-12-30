@@ -1,0 +1,472 @@
+import "tokens/radius.elyx" as radius
+import "tokens/colors.elyx" as colors
+import "resources/fonts/textstyles.elyx" as textstyles
+import "tokens/spacings.elyx" as spacings
+import "controls/input.elyx" as input
+import "tokens/stroke.elyx" as stroke
+import "tokens/icon-size.elyx" as icon-size
+import "resources/assets/chevron-down.svg" as chevron-down
+import "resources/assets/check.svg" as check
+
+@variants(select-option-hover, select-option-selected, select-option-small)
+export select-option = frame {
+  left: 0px,
+  top: 560px,
+  width: 240px,
+  height: .auto,
+  layout: {
+    stack: {
+      justify-content: .space-between,
+      align-items: .center,
+      item-gap: spacings.spacings.s2
+    }
+  },
+  fill: colors.Background.surface,
+  corner-radius: radius.Radius.r0,
+  padding: spacings.spacings.s2,
+  children: [label, tick],
+
+  label = text : textstyles.body-medium {
+    contents: "Food"
+  }
+
+  tick = asset {
+    width: icon-size.icon-size.default,
+    height: icon-size.icon-size.default,
+    display: .none,
+    fill: colors.Text.primary,
+    contents: check
+  }
+}
+
+export select-option-hover = frame : select-option {
+  left: 280px,
+  top: 560px,
+  fill[0].color: colors.Background.action-secondary-hover
+}
+
+export select-option-selected = frame : select-option {
+  left: 560px,
+  top: 560px,
+
+  tick {
+    display: .visible
+  }
+}
+
+@variants(select-option-small-hover, select-option-small-selected)
+export select-option-small = frame : select-option {
+  left: 0px,
+  top: 620px,
+  padding-top: spacings.spacings.s1,
+  padding-left: spacings.spacings.s1,
+  padding-bottom: spacings.spacings.s1,
+  padding-right: spacings.spacings.s1,
+  overrides: [insert(label, after = .nil), remove(select-option.label)],
+
+  label = text : textstyles.body-small {
+    contents: "Food"
+  }
+}
+
+export select-option-small-hover = frame : select-option-small {
+  left: 280px,
+  top: 620px,
+  fill[0].color: colors.Background.action-secondary-hover
+}
+
+export select-option-small-selected = frame : select-option-small {
+  left: 560px,
+  top: 620px,
+
+  tick {
+    display: .visible
+  }
+}
+
+export select-list = frame {
+  left: 840px,
+  top: 560px,
+  width: 240px,
+  height: .auto,
+  layout: {stack: {direction: .column}},
+  fill: colors.Background.surface,
+  border: {color: colors.Border.default, width: stroke.Stroke.border},
+  corner-radius: radius.Radius.r1,
+  padding: spacings.spacings.s1,
+  children: [option-food, option-travel, option-bills, option-shopping],
+
+  option-food = frame : select-option-selected {
+    width: 100%,
+
+    label {
+      contents: "Food"
+    }
+  }
+
+  option-travel = frame : select-option-hover {
+    width: 100%,
+
+    label {
+      contents: "Travel"
+    }
+  }
+
+  option-bills = frame : select-option {
+    width: 100%,
+
+    label {
+      contents: "Bills"
+    }
+  }
+
+  option-shopping = frame : select-option {
+    width: 100%,
+
+    label {
+      contents: "Shopping"
+    }
+  }
+}
+
+export select-list-small = frame {
+  left: 1120px,
+  top: 560px,
+  width: 240px,
+  height: .auto,
+  layout: {stack: {direction: .column}},
+  fill: colors.Background.surface,
+  border: {color: colors.Border.default, width: stroke.Stroke.border},
+  corner-radius: radius.Radius.r1,
+  padding: spacings.spacings.s1,
+  children: [option-food, option-travel, option-bills, option-shopping],
+
+  option-food = frame : select-option-small-selected {
+    width: 100%,
+
+    label {
+      contents: "Food"
+    }
+  }
+
+  option-travel = frame : select-option-small-hover {
+    width: 100%,
+
+    label {
+      contents: "Travel"
+    }
+  }
+
+  option-bills = frame : select-option-small {
+    width: 100%,
+
+    label {
+      contents: "Bills"
+    }
+  }
+
+  option-shopping = frame : select-option-small {
+    width: 100%,
+
+    label {
+      contents: "Shopping"
+    }
+  }
+}
+
+// Closed field, built on Input so sizes, label, help and states stay the same.
+@variants(
+  select-hover,
+  select-focus,
+  select-open,
+  select-filled,
+  select-error,
+  select-disabled,
+  select-small
+)
+export select = frame : input.input {
+  left: 0px,
+  top: 0px,
+
+  label {
+    contents: "Category"
+  }
+
+  field {
+    overrides: [insert(chevron, after = input.input.value)],
+    layout.stack.justify-content: .space-between,
+
+    value {
+      contents: "Choose one"
+    }
+  }
+
+  help {
+    contents: "Groups your spending"
+  }
+
+  chevron = asset {
+    width: icon-size.icon-size.default,
+    height: icon-size.icon-size.default,
+    fill: colors.Text.secondary,
+    contents: chevron-down
+  }
+}
+
+export select-hover = frame : select {
+  left: 280px,
+  top: 0px,
+
+  field {
+    border[0].color: colors.Border.default-hover
+  }
+}
+
+export select-focus = frame : select {
+  left: 560px,
+  top: 0px,
+
+  field {
+    shadow[0].drop-shadow.color: colors.Border.focus,
+    shadow[1].drop-shadow.color: colors.Background.surface,
+    shadow[0].drop-shadow.offset: [0px, 0px],
+    shadow[1].drop-shadow.offset: [0px, 0px],
+    shadow[0].drop-shadow.blur-radius: 0px,
+    shadow[1].drop-shadow.blur-radius: 0px,
+    shadow[0].drop-shadow.spread: stroke.Stroke.focus-ring,
+    shadow[1].drop-shadow.spread: stroke.Stroke.focus-gap
+  }
+}
+
+export select-open = frame : select {
+  left: 840px,
+  top: 0px,
+
+  help {
+    display: .hidden
+  }
+
+  field {
+    overrides: [insert(dropdown, after = select.chevron)],
+    shadow[0].drop-shadow.color: colors.Border.focus,
+    shadow[1].drop-shadow.color: colors.Background.surface,
+
+    value {
+      fill[0].color: colors.Text.primary,
+      contents: "Food"
+    }
+
+    shadow[0].drop-shadow.offset: [0px, 0px],
+    shadow[1].drop-shadow.offset: [0px, 0px],
+    shadow[0].drop-shadow.blur-radius: 0px,
+    shadow[1].drop-shadow.blur-radius: 0px,
+    shadow[0].drop-shadow.spread: stroke.Stroke.focus-ring,
+    shadow[1].drop-shadow.spread: stroke.Stroke.focus-gap
+  }
+
+  dropdown = frame {
+    left: 0px,
+    top: 100%,
+    width: 100%,
+    height: .auto,
+    ignore-stack: .true,
+    layout: {stack: {direction: .column}},
+    padding-top: spacings.spacings.s1,
+    children: list,
+
+    list = frame : select-list {
+      width: 100%
+    }
+  }
+}
+
+export select-filled = frame : select {
+  left: 1120px,
+  top: 0px,
+
+  field {
+    value {
+      fill[0].color: colors.Text.primary,
+      contents: "Food"
+    }
+  }
+}
+
+export select-error = frame : select {
+  left: 1400px,
+  top: 0px,
+
+  field {
+    border[0].color: colors.Border.danger
+  }
+
+  help {
+    fill[0].color: colors.Text.danger,
+    contents: "Choose a category to save"
+  }
+}
+
+export select-disabled = frame : select {
+  left: 1680px,
+  top: 0px,
+
+  field {
+    fill[0].color: colors.Background.disabled,
+
+    value {
+      fill[0].color: colors.Text.disabled
+    }
+
+    chevron {
+      fill[0].color: colors.Text.disabled
+    }
+
+    border[0].visible: .false
+  }
+}
+
+@variants(
+  select-small-hover,
+  select-small-focus,
+  select-small-open,
+  select-small-filled,
+  select-small-error,
+  select-small-disabled
+)
+export select-small = frame : select {
+  left: 0px,
+  top: 280px,
+  overrides: [insert(label, after = .nil), remove(input.input.label)],
+
+  field {
+    overrides: [
+      insert(value, after = input.input.prefix),
+      remove(input.input.value)
+    ],
+    padding-top: spacings.spacings.s1,
+    padding-left: spacings.spacings.s2,
+    padding-bottom: spacings.spacings.s1,
+    padding-right: spacings.spacings.s2
+  }
+
+  label = text : textstyles.body-small-emphasis {
+    contents: "Category"
+  }
+
+  value = text : textstyles.body-small {
+    contents: "Choose one",
+    fill[0].color: colors.Text.secondary
+  }
+}
+
+export select-small-hover = frame : select-small {
+  left: 280px,
+  top: 280px,
+
+  field {
+    border[0].color: colors.Border.default-hover
+  }
+}
+
+export select-small-focus = frame : select-small {
+  left: 560px,
+  top: 280px,
+
+  field {
+    shadow[0].drop-shadow.color: colors.Border.focus,
+    shadow[1].drop-shadow.color: colors.Background.surface,
+    shadow[0].drop-shadow.offset: [0px, 0px],
+    shadow[1].drop-shadow.offset: [0px, 0px],
+    shadow[0].drop-shadow.blur-radius: 0px,
+    shadow[1].drop-shadow.blur-radius: 0px,
+    shadow[0].drop-shadow.spread: stroke.Stroke.focus-ring,
+    shadow[1].drop-shadow.spread: stroke.Stroke.focus-gap
+  }
+}
+
+export select-small-open = frame : select-small {
+  left: 840px,
+  top: 280px,
+
+  help {
+    display: .hidden
+  }
+
+  field {
+    overrides: [insert(dropdown, after = select.chevron)],
+    shadow[0].drop-shadow.color: colors.Border.focus,
+    shadow[1].drop-shadow.color: colors.Background.surface,
+
+    value {
+      fill[0].color: colors.Text.primary,
+      contents: "Food"
+    }
+
+    shadow[0].drop-shadow.offset: [0px, 0px],
+    shadow[1].drop-shadow.offset: [0px, 0px],
+    shadow[0].drop-shadow.blur-radius: 0px,
+    shadow[1].drop-shadow.blur-radius: 0px,
+    shadow[0].drop-shadow.spread: stroke.Stroke.focus-ring,
+    shadow[1].drop-shadow.spread: stroke.Stroke.focus-gap
+  }
+
+  dropdown = frame {
+    left: 0px,
+    top: 100%,
+    width: 100%,
+    height: .auto,
+    ignore-stack: .true,
+    layout: {stack: {direction: .column}},
+    padding-top: spacings.spacings.s1,
+    children: list,
+
+    list = frame : select-list-small {
+      width: 100%
+    }
+  }
+}
+
+export select-small-filled = frame : select-small {
+  left: 1120px,
+  top: 280px,
+
+  field {
+    value {
+      fill[0].color: colors.Text.primary,
+      contents: "Food"
+    }
+  }
+}
+
+export select-small-error = frame : select-small {
+  left: 1400px,
+  top: 280px,
+
+  field {
+    border[0].color: colors.Border.danger
+  }
+
+  help {
+    fill[0].color: colors.Text.danger,
+    contents: "Choose a category to save"
+  }
+}
+
+export select-small-disabled = frame : select-small {
+  left: 1680px,
+  top: 280px,
+
+  field {
+    fill[0].color: colors.Background.disabled,
+
+    value {
+      fill[0].color: colors.Text.disabled
+    }
+
+    chevron {
+      fill[0].color: colors.Text.disabled
+    }
+
+    border[0].visible: .false
+  }
+}

@@ -1,0 +1,445 @@
+import "tokens/radius.elyx" as radius
+import "tokens/colors.elyx" as colors
+import "resources/fonts/textstyles.elyx" as textstyles
+import "tokens/spacings.elyx" as spacings
+import "tokens/stroke.elyx" as stroke
+import "tokens/icon-size.elyx" as icon-size
+import "resources/assets/close.svg" as close-icon
+
+@variants(
+  button-primary-hover,
+  button-primary-pressed,
+  button-primary-focus,
+  button-primary-disabled,
+  button-primary-small
+)
+export button-primary = frame {
+  left: 0px,
+  top: 0px,
+  width: .auto,
+  height: .auto,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: colors.Background.action-primary,
+  shadow: {
+    drop-shadow: {
+      color: colors.Border.primary,
+      offset: point(0px, 1.5px),
+      blur-radius: 0px,
+      spread: 0px
+    }
+  },
+  corner-radius: radius.Radius.r1,
+  padding: [spacings.spacings.s2, spacings.spacings.s3],
+  children: label,
+
+  label = text : textstyles.body-medium-emphasis {
+    contents: "Primary",
+    fill[0].color: colors.Text.on-action-primary
+  }
+}
+
+export button-primary-hover = frame : button-primary {
+  left: 260px,
+  top: 0px,
+  fill[0].color: colors.Background.action-primary-hover,
+  shadow[0].drop-shadow.color: colors.Border.primary-hover
+}
+
+export button-primary-pressed = frame : button-primary {
+  left: 520px,
+  top: 1px,
+  fill[0].color: colors.Background.action-primary-hover,
+  shadow[0].drop-shadow.color: colors.Border.primary-hover,
+  shadow[0].drop-shadow.offset: [0px, 0.5px]
+}
+
+export button-primary-focus = frame : button-primary {
+  left: 780px,
+  top: 0px,
+  shadow[0].drop-shadow.color: colors.Border.focus,
+  shadow[0].drop-shadow.offset: [0px, 0px],
+  shadow[0].drop-shadow.spread: stroke.Stroke.focus-ring,
+  shadow[1].drop-shadow.blur-radius: 0px,
+  shadow[1].drop-shadow.color: colors.Background.surface,
+  shadow[1].drop-shadow.offset: [0px, 0px],
+  shadow[1].drop-shadow.spread: stroke.Stroke.focus-gap,
+  shadow[2].drop-shadow.blur-radius: 0px,
+  shadow[2].drop-shadow.color: colors.Border.primary,
+  shadow[2].drop-shadow.offset: [0px, 1.5px],
+  shadow[2].drop-shadow.spread: 0px,
+  shadow[2].drop-shadow.visible: .false
+}
+
+export button-primary-disabled = frame : button-primary {
+  left: 1040px,
+  top: 0px,
+  fill[0].color: colors.Background.disabled,
+  shadow[0]: .nil,
+
+  label {
+    fill[0].color: colors.Text.disabled
+  }
+}
+
+@variants(
+  button-primary-small-hover,
+  button-primary-small-pressed,
+  button-primary-small-focus,
+  button-primary-small-disabled
+)
+export button-primary-small = frame : button-primary {
+  left: 0px,
+  top: 80px,
+  overrides: [
+    remove(button-primary.label),
+    insert(label, after = .nil)
+  ],
+  padding-top: spacings.spacings.s1,
+  padding-left: spacings.spacings.s2,
+  padding-bottom: spacings.spacings.s1,
+  padding-right: spacings.spacings.s2,
+
+  label = text : textstyles.body-small-emphasis {
+    contents: "Primary",
+    fill[0].color: colors.Text.on-action-primary
+  }
+}
+
+export button-primary-small-hover = frame : button-primary-small {
+  left: 260px,
+  top: 80px,
+  fill[0].color: colors.Background.action-primary-hover,
+  shadow[0].drop-shadow.color: colors.Border.primary-hover
+}
+
+export button-primary-small-pressed = frame : button-primary-small {
+  left: 520px,
+  top: 81px,
+  fill[0].color: colors.Background.action-primary-hover,
+  shadow[0].drop-shadow.color: colors.Border.primary-hover,
+  shadow[0].drop-shadow.offset: [0px, 0.5px]
+}
+
+export button-primary-small-focus = frame : button-primary-small {
+  left: 780px,
+  top: 80px,
+  shadow[0].drop-shadow.color: colors.Border.focus,
+  shadow[0].drop-shadow.offset: [0px, 0px],
+  shadow[0].drop-shadow.spread: stroke.Stroke.focus-ring,
+  shadow[1].drop-shadow.blur-radius: 0px,
+  shadow[1].drop-shadow.color: colors.Background.surface,
+  shadow[1].drop-shadow.offset: [0px, 0px],
+  shadow[1].drop-shadow.spread: stroke.Stroke.focus-gap,
+  shadow[2].drop-shadow.blur-radius: 0px,
+  shadow[2].drop-shadow.color: colors.Border.primary,
+  shadow[2].drop-shadow.offset: [0px, 1.5px],
+  shadow[2].drop-shadow.spread: 0px,
+  shadow[2].drop-shadow.visible: .false
+}
+
+export button-primary-small-disabled = frame : button-primary-small {
+  left: 1040px,
+  top: 80px,
+  fill[0].color: colors.Background.disabled,
+  shadow[0]: .nil,
+
+  label {
+    fill[0].color: colors.Text.disabled
+  }
+}
+
+@variants(
+  button-secondary-hover,
+  button-secondary-pressed,
+  button-secondary-focus,
+  button-secondary-disabled,
+  button-secondary-small
+)
+export button-secondary = frame : button-primary {
+  left: 0px,
+  top: 180px,
+  border[0].color: colors.Border.default,
+  border[0].width: stroke.Stroke.border,
+  fill[0].color: colors.Background.action-secondary,
+  shadow[0].drop-shadow.color: colors.Border.default,
+
+  label {
+    fill[0].color: colors.Text.on-action-secondary,
+    contents: "Secondary"
+  }
+}
+
+export button-secondary-hover = frame : button-secondary {
+  left: 260px,
+  top: 180px,
+  fill[0].color: colors.Background.action-secondary-hover
+}
+
+export button-secondary-pressed = frame : button-secondary {
+  left: 520px,
+  top: 181px,
+  fill[0].color: colors.Background.action-secondary-hover,
+  shadow[0].drop-shadow.offset: [0px, 0.5px]
+}
+
+export button-secondary-focus = frame : button-secondary {
+  left: 780px,
+  top: 180px,
+  shadow[0].drop-shadow.color: colors.Border.focus,
+  shadow[0].drop-shadow.offset: [0px, 0px],
+  shadow[0].drop-shadow.spread: stroke.Stroke.focus-ring,
+  shadow[1].drop-shadow.blur-radius: 0px,
+  shadow[1].drop-shadow.color: colors.Background.surface,
+  shadow[1].drop-shadow.offset: [0px, 0px],
+  shadow[1].drop-shadow.spread: stroke.Stroke.focus-gap,
+  shadow[2].drop-shadow.blur-radius: 0px,
+  shadow[2].drop-shadow.color: colors.Border.default,
+  shadow[2].drop-shadow.offset: [0px, 1.5px],
+  shadow[2].drop-shadow.spread: 0px,
+  shadow[2].drop-shadow.visible: .false
+}
+
+export button-secondary-disabled = frame : button-secondary {
+  left: 1040px,
+  top: 180px,
+  shadow[0]: .nil,
+
+  label {
+    fill[0].color: colors.Text.disabled
+  }
+}
+
+@variants(
+  button-secondary-small-hover,
+  button-secondary-small-pressed,
+  button-secondary-small-focus,
+  button-secondary-small-disabled
+)
+export button-secondary-small = frame : button-secondary {
+  left: 0px,
+  top: 260px,
+  overrides: [
+    remove(button-primary.label),
+    insert(label, after = .nil)
+  ],
+  padding-top: spacings.spacings.s1,
+  padding-left: spacings.spacings.s2,
+  padding-bottom: spacings.spacings.s1,
+  padding-right: spacings.spacings.s2,
+
+  label = text : textstyles.body-small-emphasis {
+    contents: "Secondary",
+    fill[0].color: colors.Text.on-action-secondary
+  }
+}
+
+export button-secondary-small-hover = frame : button-secondary-small {
+  left: 260px,
+  top: 260px,
+  fill[0].color: colors.Background.action-secondary-hover
+}
+
+export button-secondary-small-pressed = frame : button-secondary-small {
+  left: 520px,
+  top: 261px,
+  fill[0].color: colors.Background.action-secondary-hover,
+  shadow[0].drop-shadow.offset: [0px, 0.5px]
+}
+
+export button-secondary-small-focus = frame : button-secondary-small {
+  left: 780px,
+  top: 260px,
+  shadow[0].drop-shadow.color: colors.Border.focus,
+  shadow[0].drop-shadow.offset: [0px, 0px],
+  shadow[0].drop-shadow.spread: stroke.Stroke.focus-ring,
+  shadow[1].drop-shadow.blur-radius: 0px,
+  shadow[1].drop-shadow.color: colors.Background.surface,
+  shadow[1].drop-shadow.offset: [0px, 0px],
+  shadow[1].drop-shadow.spread: stroke.Stroke.focus-gap,
+  shadow[2].drop-shadow.blur-radius: 0px,
+  shadow[2].drop-shadow.color: colors.Border.default,
+  shadow[2].drop-shadow.offset: [0px, 1.5px],
+  shadow[2].drop-shadow.spread: 0px,
+  shadow[2].drop-shadow.visible: .false
+}
+
+export button-secondary-small-disabled = frame : button-secondary-small {
+  left: 1040px,
+  top: 260px,
+  shadow[0]: .nil,
+
+  label {
+    fill[0].color: colors.Text.disabled
+  }
+}
+
+@variants(
+  button-danger-hover,
+  button-danger-pressed,
+  button-danger-focus,
+  button-danger-disabled,
+  button-danger-small
+)
+export button-danger = frame : button-primary {
+  left: 0px,
+  top: 360px,
+  fill[0].color: colors.Background.action-danger,
+  shadow[0].drop-shadow.color: colors.Border.danger,
+
+  label {
+    fill[0].color: colors.Text.on-action-danger,
+    contents: "Delete"
+  }
+}
+
+export button-danger-hover = frame : button-danger {
+  left: 260px,
+  top: 360px,
+  fill[0].color: colors.Background.action-danger-hover,
+  shadow[0].drop-shadow.color: colors.Border.danger-hover
+}
+
+export button-danger-pressed = frame : button-danger {
+  left: 520px,
+  top: 361px,
+  fill[0].color: colors.Background.action-danger-hover,
+  shadow[0].drop-shadow.color: colors.Border.danger-hover,
+  shadow[0].drop-shadow.offset: [0px, 0.5px]
+}
+
+export button-danger-focus = frame : button-danger {
+  left: 780px,
+  top: 360px,
+  shadow[0].drop-shadow.color: colors.Border.focus,
+  shadow[0].drop-shadow.offset: [0px, 0px],
+  shadow[0].drop-shadow.spread: stroke.Stroke.focus-ring,
+  shadow[1].drop-shadow.blur-radius: 0px,
+  shadow[1].drop-shadow.color: colors.Background.surface,
+  shadow[1].drop-shadow.offset: [0px, 0px],
+  shadow[1].drop-shadow.spread: stroke.Stroke.focus-gap,
+  shadow[2].drop-shadow.blur-radius: 0px,
+  shadow[2].drop-shadow.color: colors.Border.danger,
+  shadow[2].drop-shadow.offset: [0px, 1.5px],
+  shadow[2].drop-shadow.spread: 0px,
+  shadow[2].drop-shadow.visible: .false
+}
+
+export button-danger-disabled = frame : button-danger {
+  left: 1040px,
+  top: 360px,
+  fill[0].color: colors.Background.disabled,
+  shadow[0]: .nil,
+
+  label {
+    fill[0].color: colors.Text.disabled
+  }
+}
+
+@variants(
+  button-danger-small-hover,
+  button-danger-small-pressed,
+  button-danger-small-focus,
+  button-danger-small-disabled
+)
+export button-danger-small = frame : button-danger {
+  left: 0px,
+  top: 440px,
+  overrides: [
+    remove(button-primary.label),
+    insert(label, after = .nil)
+  ],
+  padding-top: spacings.spacings.s1,
+  padding-left: spacings.spacings.s2,
+  padding-bottom: spacings.spacings.s1,
+  padding-right: spacings.spacings.s2,
+
+  label = text : textstyles.body-small-emphasis {
+    contents: "Delete",
+    fill[0].color: colors.Text.on-action-danger
+  }
+}
+
+export button-danger-small-hover = frame : button-danger-small {
+  left: 260px,
+  top: 440px,
+  fill[0].color: colors.Background.action-danger-hover,
+  shadow[0].drop-shadow.color: colors.Border.danger-hover
+}
+
+export button-danger-small-pressed = frame : button-danger-small {
+  left: 520px,
+  top: 441px,
+  fill[0].color: colors.Background.action-danger-hover,
+  shadow[0].drop-shadow.color: colors.Border.danger-hover,
+  shadow[0].drop-shadow.offset: [0px, 0.5px]
+}
+
+export button-danger-small-focus = frame : button-danger-small {
+  left: 780px,
+  top: 440px,
+  shadow[0].drop-shadow.color: colors.Border.focus,
+  shadow[0].drop-shadow.offset: [0px, 0px],
+  shadow[0].drop-shadow.spread: stroke.Stroke.focus-ring,
+  shadow[1].drop-shadow.blur-radius: 0px,
+  shadow[1].drop-shadow.color: colors.Background.surface,
+  shadow[1].drop-shadow.offset: [0px, 0px],
+  shadow[1].drop-shadow.spread: stroke.Stroke.focus-gap,
+  shadow[2].drop-shadow.blur-radius: 0px,
+  shadow[2].drop-shadow.color: colors.Border.danger,
+  shadow[2].drop-shadow.offset: [0px, 1.5px],
+  shadow[2].drop-shadow.spread: 0px,
+  shadow[2].drop-shadow.visible: .false
+}
+
+export button-danger-small-disabled = frame : button-danger-small {
+  left: 1040px,
+  top: 440px,
+  fill[0].color: colors.Background.disabled,
+  shadow[0]: .nil,
+
+  label {
+    fill[0].color: colors.Text.disabled
+  }
+}
+
+@variants(button-icon-hover, button-icon-focus)
+export button-icon = frame {
+  left: 0px,
+  top: 560px,
+  width: .auto,
+  height: .auto,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  corner-radius: radius.Radius.r0,
+  padding: spacings.spacings.s2,
+  children: glyph,
+
+  glyph = asset {
+    width: icon-size.icon-size.default,
+    height: icon-size.icon-size.default,
+    fill: colors.Text.secondary,
+    contents: close-icon
+  }
+}
+
+export button-icon-hover = frame : button-icon {
+  left: 260px,
+  top: 560px,
+  fill: colors.Background.action-secondary-hover,
+
+  glyph {
+    fill[0].color: colors.Text.primary
+  }
+}
+
+export button-icon-focus = frame : button-icon {
+  left: 520px,
+  top: 560px,
+  shadow[0].drop-shadow.color: colors.Border.focus,
+  shadow[1].drop-shadow.color: colors.Background.surface,
+  shadow[0].drop-shadow.offset: [0px, 0px],
+  shadow[1].drop-shadow.offset: [0px, 0px],
+  shadow[0].drop-shadow.blur-radius: 0px,
+  shadow[1].drop-shadow.blur-radius: 0px,
+  shadow[0].drop-shadow.spread: stroke.Stroke.focus-ring,
+  shadow[1].drop-shadow.spread: stroke.Stroke.focus-gap
+}

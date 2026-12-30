@@ -34,3 +34,4 @@ npm run storybook
 - `src/index.css` – Tailwind, and which token each class name uses
 - `src/App.tsx` – the demo page
 - `.storybook/` – Storybook config
+- `tests/` – the test runs with and without the written rules, and their results

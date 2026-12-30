@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "oxlint",
+    "lint": "oxlint --ignore-pattern 'tests/**'",
     "preview": "vite preview",
     "tokens": "node scripts/build-tokens.mjs",
     "check:tokens": "node scripts/check-tokens/run.mjs",

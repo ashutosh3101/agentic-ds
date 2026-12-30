@@ -9,6 +9,8 @@ import { playwright } from '@vitest/browser-playwright';
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // Only this app's own pages. Without this, Vite also reads the apps in tests/.
+  optimizeDeps: { entries: ['index.html', 'scripts/check-design/index.html'] },
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),

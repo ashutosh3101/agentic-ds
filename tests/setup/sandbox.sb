@@ -1,0 +1,23 @@
+; Locks one session to its own copy of the project. Used by run-session.sh, which fills in the parameters.
+; OWN: the copy. HOME: your home folder. PROJECT: this repository. RUNS: the folder that holds the copies. SB: the copy's own Storybook.
+(version 1)
+(allow default)
+(deny file-read-data
+ (subpath (param "PROJECT"))
+ (subpath (param "RUNS"))
+ (subpath (string-append (param "HOME") "/Desktop"))
+ (subpath (string-append (param "HOME") "/Documents"))
+ (subpath (string-append (param "HOME") "/Downloads"))
+ (subpath (string-append (param "HOME") "/.claude/uploads"))
+ (subpath (string-append (param "HOME") "/.claude/file-history"))
+ (subpath (param "MEMORY")))
+(allow file-read-data (subpath (param "OWN")))
+; Storybook's command line, also a copy that npx keeps.
+(deny file-read-data process-exec
+ (subpath (string-append (param "OWN") "/node_modules/storybook/dist/bin"))
+ (subpath (string-append (param "OWN") "/node_modules/storybook/dist/cli/skills"))
+ (literal (string-append (param "OWN") "/node_modules/.bin/storybook"))
+ (regex #"/_npx/[^/]+/node_modules/(storybook|\.bin/storybook|@storybook)"))
+; The project's own Storybook. The copy may only reach its own.
+(deny network-outbound (remote ip "localhost:6006"))
+(allow network-outbound (remote ip (param "SB")))

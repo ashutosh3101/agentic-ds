@@ -1,0 +1,322 @@
+diff --git a/README.md b/README.md
+index e721a54..c9d410f 100644
+--- a/README.md
++++ b/README.md
+@@ -18,7 +18,7 @@ Expenses app, built with the components (http://localhost:5201):
+ npm run dev
+ ```
+ 
+-- `/` – expenses month by month, with a total, add and delete
++- `/` – expenses month by month, with a total, details, add and delete
+ - `/#/settings` – edit your profile or delete your account
+ - `/#/components` – demo page with every component and a light/dark toggle
+ 
+diff --git a/src/components/ui/dialog.stories.tsx b/src/components/ui/dialog.stories.tsx
+index 84513a3..4f29c43 100644
+--- a/src/components/ui/dialog.stories.tsx
++++ b/src/components/ui/dialog.stories.tsx
+@@ -27,6 +27,7 @@ export const Playground = meta.story({
+     save: 'Save',
+     saveDisabled: false,
+     danger: false,
++    readOnly: false,
+   },
+   argTypes: {
+     trigger: { control: false },
+@@ -47,6 +48,7 @@ export const Playground = meta.story({
+             args.save !== 'Save' && `save=${JSON.stringify(args.save)}`,
+             args.saveDisabled && 'saveDisabled',
+             args.danger && 'danger',
++            args.readOnly && 'readOnly',
+           ];
+           return `<Dialog\n  ${lines.filter(Boolean).join('\n  ')}\n>\n  ${args.children}\n</Dialog>`;
+         },
+diff --git a/src/components/ui/dialog.tsx b/src/components/ui/dialog.tsx
+index 537e1b7..cf2a203 100644
+--- a/src/components/ui/dialog.tsx
++++ b/src/components/ui/dialog.tsx
+@@ -13,6 +13,8 @@ type DialogProps = {
+   save?: string
+   saveDisabled?: boolean
+   danger?: boolean
++  /** For showing details only: no Cancel or Save, just the close button. */
++  readOnly?: boolean
+   onSave?: () => boolean | void
+   open?: boolean
+   onOpenChange?: (open: boolean) => void
+@@ -35,6 +37,7 @@ function Dialog({
+   save = "Save",
+   saveDisabled = false,
+   danger = false,
++  readOnly = false,
+   onSave,
+   open,
+   onOpenChange,
+@@ -79,16 +82,18 @@ function Dialog({
+                 <div data-slot="dialog-content" className="flex w-full flex-col items-start gap-4">
+                   {children}
+                 </div>
+-                <div data-slot="dialog-footer" className="flex w-full items-center justify-end gap-2">
+-                  <DialogPrimitive.Close asChild>
+-                    <Button type="button" variant="secondary">
+-                      {cancel}
++                {!readOnly && (
++                  <div data-slot="dialog-footer" className="flex w-full items-center justify-end gap-2">
++                    <DialogPrimitive.Close asChild>
++                      <Button type="button" variant="secondary">
++                        {cancel}
++                      </Button>
++                    </DialogPrimitive.Close>
++                    <Button type="submit" variant={danger ? "danger" : "primary"} disabled={saveDisabled}>
++                      {save}
+                     </Button>
+-                  </DialogPrimitive.Close>
+-                  <Button type="submit" variant={danger ? "danger" : "primary"} disabled={saveDisabled}>
+-                    {save}
+-                  </Button>
+-                </div>
++                  </div>
++                )}
+               </form>
+             </Card>
+           </DialogPrimitive.Content>
+diff --git a/src/components/ui/list.stories.tsx b/src/components/ui/list.stories.tsx
+index f3d0fc2..5a33a1e 100644
+--- a/src/components/ui/list.stories.tsx
++++ b/src/components/ui/list.stories.tsx
+@@ -9,7 +9,7 @@ import preview from '../../../.storybook/preview';
+ 
+ type ListProps = ComponentProps<typeof List>;
+ 
+-type Switches = { showRows?: boolean; showFilters?: boolean; showEdit?: boolean; showRemove?: boolean };
++type Switches = { showRows?: boolean; showFilters?: boolean; showOpen?: boolean; showEdit?: boolean; showRemove?: boolean };
+ 
+ const meta = preview.type<{ args: Switches }>().meta({
+   title: 'Components/List',
+@@ -73,6 +73,7 @@ function playgroundCode(args: ListProps & Switches) {
+     { id: "2", name: "Metro card", category: "Travel", amount: "₹ 500.00" },
+   ]}`
+       : 'rows={[]}',
++    args.showOpen && 'onOpen={(row) => openDetails(row)}',
+     args.showEdit && 'onEdit={(row) => openEdit(row)}',
+     args.showRemove && 'onRemove={(row) => askToRemove(row)}',
+     `message=${JSON.stringify(args.message)}`,
+@@ -87,6 +88,7 @@ export const Playground = meta.story({
+     title: 'Title',
+     showFilters: true,
+     showRows: true,
++    showOpen: true,
+     showEdit: true,
+     showRemove: true,
+     rows: [
+@@ -99,18 +101,21 @@ export const Playground = meta.story({
+   argTypes: {
+     showFilters: { name: 'show filters', control: 'boolean' },
+     showRows: { name: 'show rows', control: 'boolean' },
++    showOpen: { name: 'show open', control: 'boolean' },
+     showEdit: { name: 'show edit', control: 'boolean' },
+     showRemove: { name: 'show remove', control: 'boolean' },
+     filters: { control: false },
+     rows: { control: false },
++    onOpen: { control: false },
+     onEdit: { control: false },
+     onRemove: { control: false },
+   },
+-  render: ({ showFilters, showRows, showEdit, showRemove, ...args }) => (
++  render: ({ showFilters, showRows, showOpen, showEdit, showRemove, ...args }) => (
+     <List
+       {...args}
+       filters={showFilters && filters}
+       rows={showRows ? args.rows : []}
++      onOpen={showOpen ? () => {} : undefined}
+       onEdit={showEdit ? () => {} : undefined}
+       onRemove={showRemove ? () => {} : undefined}
+     />
+@@ -231,3 +236,41 @@ export const FilterAndRemove = meta.story({
+     await expect(canvas.getByRole('combobox', { name: 'Category' })).toBeVisible();
+   },
+ });
++
++export const OpenDetails = meta.story({
++  name: 'Example: Open details',
++  render: function OpenDetails() {
++    const [viewing, setViewing] = useState<(typeof expenses)[number]>();
++
++    return (
++      <>
++        <List title="Expenses" rows={expenses} onOpen={setViewing} onRemove={() => {}} message="No expenses yet" />
++        <Dialog
++          open={Boolean(viewing)}
++          onOpenChange={() => setViewing(undefined)}
++          title="Expense details"
++          readOnly
++        >
++          <p>
++            {viewing?.name}, {viewing?.category}, {viewing?.amount}
++          </p>
++        </Dialog>
++      </>
++    );
++  },
++  parameters: { controls: { disable: true } },
++  play: async ({ canvas, userEvent, viewMode }) => {
++    if (viewMode === 'docs') return;
++
++    await userEvent.click(canvas.getByRole('button', { name: 'Remove Metro card' }));
++    await expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
++
++    await userEvent.click(canvas.getByRole('button', { name: 'Metro card' }));
++    const dialog = await screen.findByRole('dialog', { name: 'Expense details' });
++    await expect(within(dialog).getByText('Metro card, Travel, ₹ 500.00')).toBeVisible();
++    await expect(within(dialog).queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
++
++    await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
++    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
++  },
++});
+diff --git a/src/components/ui/list.tsx b/src/components/ui/list.tsx
+index 502b180..6bb6d79 100644
+--- a/src/components/ui/list.tsx
++++ b/src/components/ui/list.tsx
+@@ -16,13 +16,14 @@ type ListProps = {
+   title: string
+   filters?: React.ReactNode
+   rows: ListRow[]
++  onOpen?: (row: ListRow) => void
+   onEdit?: (row: ListRow) => void
+   onRemove?: (row: ListRow) => void
+   message: string
+   hint?: string
+ }
+ 
+-function List({ title, filters, rows, onEdit, onRemove, message, hint }: ListProps) {
++function List({ title, filters, rows, onOpen, onEdit, onRemove, message, hint }: ListProps) {
+   const titleId = React.useId()
+   const hasActions = Boolean(onEdit || onRemove)
+ 
+@@ -54,7 +55,18 @@ function List({ title, filters, rows, onEdit, onRemove, message, hint }: ListPro
+               )}
+             >
+               <div data-slot="list-details" className="flex min-w-0 grow flex-col items-start">
+-                <p className="max-w-full text-sm font-medium wrap-break-word text-(--text-primary)">{row.name}</p>
++                {onOpen ? (
++                  // The button's ::after covers the row, so a click anywhere on it opens the row.
++                  <button
++                    type="button"
++                    className="max-w-full cursor-pointer text-left text-sm font-medium wrap-break-word text-(--text-primary) outline-none group-hover:underline after:absolute after:inset-0 after:rounded-sm focus-visible:after:shadow-[inset_0_0_0_var(--stroke-focus-ring)_var(--border-focus)]"
++                    onClick={() => onOpen(row)}
++                  >
++                    {row.name}
++                  </button>
++                ) : (
++                  <p className="max-w-full text-sm font-medium wrap-break-word text-(--text-primary)">{row.name}</p>
++                )}
+                 <p className="max-w-full text-xs wrap-break-word text-(--text-secondary)">{row.category}</p>
+               </div>
+               <p
+@@ -72,12 +84,12 @@ function List({ title, filters, rows, onEdit, onRemove, message, hint }: ListPro
+                   className="sr-only flex shrink-0 items-center gap-2 group-hover:not-sr-only group-has-focus-visible:not-sr-only [@media(hover:none)]:not-sr-only"
+                 >
+                   {onEdit && (
+-                    <Button variant="icon" aria-label={`Edit ${row.name}`} onClick={() => onEdit(row)}>
++                    <Button variant="icon" className="relative z-10" aria-label={`Edit ${row.name}`} onClick={() => onEdit(row)}>
+                       <PencilIcon />
+                     </Button>
+                   )}
+                   {onRemove && (
+-                    <Button variant="icon" aria-label={`Remove ${row.name}`} onClick={() => onRemove(row)}>
++                    <Button variant="icon" className="relative z-10" aria-label={`Remove ${row.name}`} onClick={() => onRemove(row)}>
+                       <Trash2Icon />
+                     </Button>
+                   )}
+diff --git a/src/pages/expenses.tsx b/src/pages/expenses.tsx
+index eb25b89..981590a 100644
+--- a/src/pages/expenses.tsx
++++ b/src/pages/expenses.tsx
+@@ -105,6 +105,15 @@ function AddExpense({
+   )
+ }
+ 
++function Detail({ label, children }: { label: string; children: string }) {
++  return (
++    <div>
++      <dt className="text-xs text-muted-foreground">{label}</dt>
++      <dd className="text-sm font-medium wrap-anywhere">{children}</dd>
++    </div>
++  )
++}
++
+ export function ExpensesPage({
+   account: { profile, expenses },
+   onChange,
+@@ -114,7 +123,8 @@ export function ExpensesPage({
+ }) {
+   const [month, setMonth] = useState(() => monthOf(today()))
+   const [removing, setRemoving] = useState<Expense>()
+-  const removeButton = useRef<Element>(null)
++  const [viewing, setViewing] = useState<Expense>()
++  const openedFrom = useRef<Element>(null)
+   const heading = useRef<HTMLHeadingElement>(null)
+ 
+   // New expenses go first in the array, and sorting keeps that order within a day.
+@@ -123,11 +133,10 @@ export function ExpensesPage({
+     .sort((a, b) => b.date.localeCompare(a.date))
+   const total = shown.reduce((sum, expense) => sum + expense.amount, 0)
+ 
+-  function closeRemove() {
+-    setRemoving(undefined)
+-    // This dialog has no trigger to return focus to. Go back to the row, or the heading if it is gone.
++  // The row dialogs have no trigger to return focus to. Go back to the row, or the heading if it is gone.
++  function returnFocus() {
+     setTimeout(() => {
+-      const button = removeButton.current
++      const button = openedFrom.current
+       if (button instanceof HTMLElement && button.isConnected) button.focus()
+       else heading.current?.focus()
+     })
+@@ -196,17 +205,43 @@ export function ExpensesPage({
+             : formatDay(expense.date),
+           amount: formatAmount(expense.amount, profile.currency),
+         }))}
++        onOpen={(row) => {
++          openedFrom.current = document.activeElement
++          setViewing(shown.find((expense) => expense.id === row.id))
++        }}
+         onRemove={(row) => {
+-          removeButton.current = document.activeElement
++          openedFrom.current = document.activeElement
+           setRemoving(shown.find((expense) => expense.id === row.id))
+         }}
+         message={`No expenses in ${formatMonth(month)}`}
+         hint="Expenses you add will show here"
+       />
+ 
++      <Dialog
++        open={Boolean(viewing)}
++        onOpenChange={() => {
++          setViewing(undefined)
++          returnFocus()
++        }}
++        title="Expense details"
++        readOnly
++      >
++        {viewing && (
++          <dl className="flex w-full flex-col gap-4">
++            <Detail label="Amount">{formatAmount(viewing.amount, profile.currency)}</Detail>
++            <Detail label="Category">{viewing.category}</Detail>
++            <Detail label="Date">{formatDate(viewing.date)}</Detail>
++            <Detail label="Note">{viewing.note || 'No note'}</Detail>
++          </dl>
++        )}
++      </Dialog>
++
+       <Dialog
+         open={Boolean(removing)}
+-        onOpenChange={(open) => !open && closeRemove()}
++        onOpenChange={() => {
++          setRemoving(undefined)
++          returnFocus()
++        }}
+         title="Delete expense?"
+         save="Delete"
+         danger

@@ -1,0 +1,136 @@
+use "resources/fonts/Geist-Variable.ttf"
+
+import "tokens/text.elyx" as textstyles
+import "tokens/colors.elyx" as colors
+
+export body-small = text {
+  left: 425px,
+  top: 1113px,
+  fill: colors.Text.primary,
+  contents: "Body/small",
+  font-size: textstyles.textsize.body-small,
+  font-family: textstyles.family.sans,
+  font-style: textstyles.weight.regular,
+  line-height: textstyles.line-height.body-small
+}
+
+export body-small-emphasis = text {
+  left: 765px,
+  top: 1113px,
+  fill: colors.Text.primary,
+  contents: "Body/small emphasis",
+  font-size: textstyles.textsize.body-small,
+  font-family: textstyles.family.sans,
+  font-style: textstyles.weight.medium,
+  line-height: textstyles.line-height.body-small
+}
+
+export body-medium = text {
+  left: 425px,
+  top: 1045px,
+  fill: colors.Text.primary,
+  contents: "Body/medium",
+  font-size: textstyles.textsize.body-medium,
+  font-family: textstyles.family.sans,
+  font-style: textstyles.weight.regular,
+  line-height: textstyles.line-height.body-medium
+}
+
+export body-medium-emphasis = text {
+  left: 765px,
+  top: 1045px,
+  fill: colors.Text.primary,
+  contents: "Body/medium emphasis",
+  font-size: textstyles.textsize.body-medium,
+  font-family: textstyles.family.sans,
+  font-style: textstyles.weight.medium,
+  line-height: textstyles.line-height.body-medium
+}
+
+export heading-small = text {
+  left: 425px,
+  top: 977px,
+  fill: colors.Text.primary,
+  contents: "Heading/small",
+  font-size: textstyles.textsize.heading-small,
+  font-family: textstyles.family.sans,
+  font-style: textstyles.weight.regular,
+  line-height: textstyles.line-height.heading-small
+}
+
+export heading-small-emphasis = text {
+  left: 765px,
+  top: 977px,
+  fill: colors.Text.primary,
+  contents: "Heading/small emphasis",
+  font-size: textstyles.textsize.heading-small,
+  font-family: textstyles.family.sans,
+  font-style: textstyles.weight.semibold,
+  line-height: textstyles.line-height.heading-small
+}
+
+export heading-medium = text {
+  left: 425px,
+  top: 918px,
+  fill: colors.Text.primary,
+  contents: "Heading/medium",
+  font-size: textstyles.textsize.heading-medium,
+  font-family: textstyles.family.sans,
+  font-style: textstyles.weight.regular,
+  line-height: textstyles.line-height.heading-medium
+}
+
+export heading-medium-emphasis = text {
+  left: 765px,
+  top: 918px,
+  fill: colors.Text.primary,
+  contents: "Heading/medium emphasis",
+  font-size: textstyles.textsize.heading-medium,
+  font-family: textstyles.family.sans,
+  font-style: textstyles.weight.semibold,
+  line-height: textstyles.line-height.heading-medium
+}
+
+export heading-large = text {
+  left: 425px,
+  top: 861px,
+  fill: colors.Text.primary,
+  contents: "Heading/large",
+  font-size: textstyles.textsize.heading-large,
+  font-family: textstyles.family.sans,
+  font-style: textstyles.weight.regular,
+  line-height: textstyles.line-height.heading-large
+}
+
+export heading-large-emphasis = text {
+  left: 765px,
+  top: 861px,
+  fill: colors.Text.primary,
+  contents: "Heading/large emphasis",
+  font-size: textstyles.textsize.heading-large,
+  font-family: textstyles.family.sans,
+  font-style: textstyles.weight.semibold,
+  line-height: textstyles.line-height.heading-large
+}
+
+export heading-xlarge = text {
+  left: 425px,
+  top: 773px,
+  fill: colors.Text.primary,
+  contents: "Heading/Xlarge",
+  font-size: textstyles.textsize.heading-xlarge,
+  font-family: textstyles.family.sans,
+  font-style: textstyles.weight.light,
+  line-height: textstyles.line-height.heading-xlarge
+}
+
+export heading-xlarge-emphasis = text {
+  left: 765px,
+  top: 773px,
+  fill: colors.Text.primary,
+  contents: "Heading/Xlarge emphasis",
+  font-size: textstyles.textsize.heading-xlarge,
+  font-family: textstyles.family.sans,
+  font-style: textstyles.weight.semibold,
+  line-height: textstyles.line-height.heading-xlarge
+}

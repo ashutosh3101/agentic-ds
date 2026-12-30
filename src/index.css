@@ -4,7 +4,8 @@
 @import "@fontsource-variable/geist";
 @import "./tokens.css";
 
-/* The token check only names classes. Leave them out of this app's styles. */
+/* The test runs are apps of their own, and the token check only names classes. Leave both out of this app's styles. */
+@source not "../tests";
 @source not "../scripts/check-tokens";
 
 @custom-variant dark (&:is(.dark *));

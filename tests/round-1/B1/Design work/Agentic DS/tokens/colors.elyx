@@ -1,0 +1,38 @@
+import "tokens/primitives.elyx" as primitives
+import "tokens/colors.dark.elyx" as colorsdark
+
+@variants(colorsdark.Background)
+export Background = tokens {
+  surface: primitives.neutral.neutral-50,
+  subtle: primitives.neutral.neutral-100,
+  action-primary: primitives.brand.brand-600,
+  action-danger: primitives.red.red-600,
+  action-secondary: primitives.neutral.neutral-50,
+  action-primary-hover: primitives.brand.brand-700,
+  action-danger-hover: primitives.red.red-700,
+  action-secondary-hover: primitives.neutral.neutral-100,
+  disabled: primitives.neutral.neutral-200,
+  overlay: opacity(primitives.neutral.neutral-950, 75%)
+}
+
+@variants(colorsdark.Border)
+export Border = tokens {
+  default: primitives.neutral.neutral-200,
+  primary: primitives.brand.brand-700,
+  danger: primitives.red.red-700,
+  primary-hover: primitives.brand.brand-800,
+  danger-hover: primitives.red.red-800,
+  focus: primitives.brand.brand-400,
+  default-hover: primitives.neutral.neutral-300
+}
+
+@variants(colorsdark.Text)
+export Text = tokens {
+  primary: primitives.neutral.neutral-950,
+  secondary: primitives.neutral.neutral-600,
+  on-action-primary: primitives.neutral.neutral-50,
+  on-action-secondary: primitives.neutral.neutral-950,
+  on-action-danger: primitives.neutral.neutral-50,
+  disabled: primitives.neutral.neutral-400,
+  danger: primitives.red.red-600
+}

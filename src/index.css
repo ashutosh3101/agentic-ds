@@ -4,6 +4,9 @@
 @import "@fontsource-variable/geist";
 @import "./tokens.css";
 
+/* The token check only names classes. Leave them out of this app's styles. */
+@source not "../scripts/check-tokens";
+
 @custom-variant dark (&:is(.dark *));
 
 /* Tailwind class names, pointed at the tokens. */

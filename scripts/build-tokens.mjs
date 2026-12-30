@@ -72,5 +72,13 @@ const css = [
   '',
 ].join('\n')
 
-writeFileSync(new URL('src/tokens.css', root), css)
-console.log('Wrote src/tokens.css')
+const file = new URL('src/tokens.css', root)
+if (process.argv.includes('--check')) {
+  if (readFileSync(file, 'utf8') !== css) {
+    console.error('src/tokens.css does not match tokens.json. Run `npm run tokens`, and never edit it by hand.')
+    process.exit(1)
+  }
+} else {
+  writeFileSync(file, css)
+  console.log('Wrote src/tokens.css')
+}

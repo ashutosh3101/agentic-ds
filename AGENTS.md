@@ -7,6 +7,7 @@ Give every component a story.
 ## Always follow
 
 - **Ask before making anything new:** when a request needs something the design system doesn't have, stop and ask before you write any code. New means a new component, and also a new option, state (such as a hover), style or pattern on a component that already exists. Say what is missing and what you suggest, then wait for the answer. Telling the user afterwards is not asking.
+- **New tokens:** never add a token without asking first. This covers everything in the tokens: primitives, semantic colors, spacing, radius, type sizes and the rest. Don't write a raw value in the code instead either. After a UI change, run `npm run check:tokens` and fix what it finds. Only run it with `--approve` after the user has agreed to the new value.
 - **Components and tokens:** use the existing components in `src/components/ui/` and the theme tokens (e.g. `bg-primary`, `text-muted-foreground`), never raw colors.
 - **Rounded corners:** when elements are nested, like a card on a card, the outer radius is the inner radius plus the padding.
 - **Primary action:** always aim for only one primary action in a flow or screen.

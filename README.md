@@ -29,6 +29,7 @@ npm run storybook
 - `src/components/ui/` – the components and their `*.stories.tsx` files
 - `tokens.json` – the design tokens. After changing it, run `npm run tokens`
 - `scripts/check-design/` – compares the components with their Elyx designs. Run `npm run check:design`
+- `scripts/check-tokens/` – finds new tokens, and values in the code that aren't tokens. `approved.json` lists what is accepted. Run `npm run check:tokens`
 - `src/tokens.css` – the same tokens as CSS, generated from `tokens.json`
 - `src/index.css` – Tailwind, and which token each class name uses
 - `src/App.tsx` – the demo page

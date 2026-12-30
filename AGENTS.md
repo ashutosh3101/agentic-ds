@@ -6,7 +6,8 @@ Give every component a story.
 
 ## Always follow
 
-- **Components and tokens:** use the existing components in `src/components/ui/` and the theme tokens (e.g. `bg-primary`, `text-muted-foreground`), never raw colors. Ask before making anything new.
+- **Ask before making anything new:** when a request needs something the design system doesn't have, stop and ask before you write any code. New means a new component, and also a new option, state (such as a hover), style or pattern on a component that already exists. Say what is missing and what you suggest, then wait for the answer. Telling the user afterwards is not asking.
+- **Components and tokens:** use the existing components in `src/components/ui/` and the theme tokens (e.g. `bg-primary`, `text-muted-foreground`), never raw colors.
 - **Rounded corners:** when elements are nested, like a card on a card, the outer radius is the inner radius plus the padding.
 - **Primary action:** always aim for only one primary action in a flow or screen.
 - **Red button:** use it only for actions that delete or destroy something.

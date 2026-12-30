@@ -5,7 +5,7 @@ Week 4 of the plan. The same request was given to fresh AI sessions, some with t
 - **A** runs had the components but no written rules. **B** runs had the rules too.
 - **1** and **2** are two tries of the same setup.
 
-Start with [the results](results/week4-check-results.md). The exact requests are in [setup/prompts.md](setup/prompts.md).
+Start with [the results](results/week4-check-results.md). To see the differences, open [side-by-side/index.html](side-by-side/index.html) in a browser: screenshots of all four apps, with red boxes on what differs. The exact requests are in [setup/prompts.md](setup/prompts.md).
 
 ## Which folder is which run
 

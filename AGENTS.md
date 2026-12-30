@@ -28,20 +28,13 @@ The Elyx files in `Design work/Agentic DS/` are the source. The code uses the sa
 - After you change a component, a token, or an Elyx file, run `npm run check:design`. It compares the components with their designs in light and dark. Fix the code, never the check, until it finds no differences.
 - A new component gets an entry in `scripts/check-design/components.tsx`.
 
-<!-- BEGIN:storybook-skills -->
-<!-- Storybook updates this section on upgrade. Remove both markers to keep your own edits. -->
-
 ## Storybook
 
-For every change to how the UI looks (you create, change, or delete a component, story, style, theme, or design token), follow these steps in order. First invoke the Storybook skills of steps 1 and 2, before you edit any file. Then follow each skill at its step.
+The component docs, with their usage rules, come from the Storybook MCP server `agentic-ds-storybook`. Use only its tools. Don't use Storybook's command line or skills, also where the server's own instructions name an `npx storybook` command. The server runs while Storybook does, so if its tools don't answer, start Storybook with `npm run storybook`.
 
-1. `/component-docs`: look up the components to reuse, with their props and usage examples, before you edit any file.
-2. `/write-stories`: every component you create or change gets stories, written with the current best practices for this Storybook version and this project.
-3. To test stories in the CLI run:
-   ```sh
-   npx storybook tools test run [files...]   # every story, or these story files
-   npx storybook tools test run --changed    # the stories your changes affect
-   ```
-4. When a change visibly affects three or more components, such as a design token or theme change, tell the user: "Use the /ui-review skill to see the changed components in Storybook". For one or two components, link their Docs pages instead.
+For every change to how the UI looks, follow these steps in order:
 
-<!-- END:storybook-skills -->
+1. Before you edit any file, call `docs-list`, then `docs-show` for each component you may use, to get its props, usage rules and examples.
+2. Every component you create or change gets stories, written like the existing ones.
+3. To test stories, call `test-run`.
+4. When a change visibly affects three or more components, such as a design token or theme change, create a review with `review-create` and give the user its link. For one or two components, link their Docs pages instead.

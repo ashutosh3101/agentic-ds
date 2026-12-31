@@ -4,7 +4,7 @@
 
 A small design system built with React, TypeScript, Tailwind CSS v4 and shadcn/ui, documented in Storybook. It is set up so AI coding agents can build UI with it by following the rules in `AGENTS.md`.
 
-Right now it has 7 components (Button, Input, Select, Checkbox, Card, Dialog, List) themed with the design tokens in `tokens.json`, in light and dark.
+Right now it has 6 components (Button, Input, Select, Card, Dialog, List) themed with the design tokens in `tokens.json`, in light and dark.
 
 ## Do the written rules help?
 

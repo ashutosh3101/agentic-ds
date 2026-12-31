@@ -3,7 +3,6 @@ import { MoonIcon, SunIcon } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
@@ -64,13 +63,6 @@ export default function App() {
 
         <Section title="Select">
           <Select label="Category" options={['Food', 'Travel', 'Bills', 'Shopping']} className="max-w-xs" />
-        </Section>
-
-        <Section title="Checkbox">
-          <label className="flex items-center gap-2 text-sm">
-            <Checkbox defaultChecked />
-            Accept terms and conditions
-          </label>
         </Section>
 
         <Section title="Card">

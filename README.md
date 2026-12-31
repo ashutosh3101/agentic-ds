@@ -1,5 +1,7 @@
 # Agentic DS
 
+[Demo page](https://ashutosh3101.github.io/agentic-ds/) · [Storybook](https://ashutosh3101.github.io/agentic-ds/storybook/)
+
 A small design system built with React, TypeScript, Tailwind CSS v4 and shadcn/ui, documented in Storybook. It is set up so AI coding agents can build UI with it by following the rules in `AGENTS.md`.
 
 Right now it has 8 components (Button, Input, Select, Checkbox, Card, Badge, Dialog, List) themed with the design tokens in `tokens.json`, in light and dark.

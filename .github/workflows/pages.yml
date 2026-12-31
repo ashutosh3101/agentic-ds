@@ -1,0 +1,50 @@
+# Publishes the demo page and Storybook to GitHub Pages on every push to main:
+#   https://ashutosh3101.github.io/agentic-ds/
+#   https://ashutosh3101.github.io/agentic-ds/storybook/
+name: Publish to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # Adds a "Run workflow" button on the Actions tab.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One publish at a time. A newer push waits for the one that is running.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Skipped while the repository is private, so pushes before then don't fail.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # The page lives under /agentic-ds/, so its files need that in their addresses.
+      - run: npm run build -- --base=/agentic-ds/
+      - run: npm run build-storybook -- --disable-telemetry -o dist/storybook
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

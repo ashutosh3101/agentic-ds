@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { MoonIcon, SunIcon } from 'lucide-react'
 
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -72,13 +71,6 @@ export default function App() {
             <Checkbox defaultChecked />
             Accept terms and conditions
           </label>
-        </Section>
-
-        <Section title="Badge">
-          <Badge>Default</Badge>
-          <Badge variant="secondary">Secondary</Badge>
-          <Badge variant="outline">Outline</Badge>
-          <Badge variant="destructive">Destructive</Badge>
         </Section>
 
         <Section title="Card">
